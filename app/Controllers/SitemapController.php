@@ -53,10 +53,11 @@ class SitemapController extends Controller
             }
         }
 
-        // Active Jobs (only approved & open)
+        // Active Jobs (only approved & open; Round 59: admin-noindexed jobs excluded)
         $jobs = $jobModel
             ->where('status', 'open')
             ->where('admin_status', 'approved')
+            ->where('seo_noindex', 0)
             ->orderBy('updated_at', 'DESC')
             ->findAll(500);
 

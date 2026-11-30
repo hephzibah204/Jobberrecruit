@@ -3557,7 +3557,51 @@ class AdminController extends BaseController
         }
 
         unset($postData['action_type']);
+
+        // Round 59: when the admin renames the job URL (slug) from the SEO
+        // Settings card, normalise it, keep it unique, and record the old
+        // slug so the old URL 301-redirects to the new one (Home::view_job).
+        $slugRenameTo = null;
+        if (isset($postData['slug'])) {
+            $newSlug = strtolower(trim((string) $postData['slug']));
+            $newSlug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $newSlug), '-');
+            if ($newSlug === '') {
+                $newSlug = (string) $job->slug;
+            }
+            if ($newSlug !== (string) $job->slug) {
+                $dupe = $this->jobModel->where('slug', $newSlug)->where('id !=', $id)->first();
+                if ($dupe) {
+                    $newSlug .= '-' . $id;
+                }
+                try {
+                    $db = \Config\Database::connect();
+                    $db->table('job_slug_history')->insert([
+                        'job_id'   => $id,
+                        'old_slug' => $job->slug,
+                    ]);
+                    $this->auditLog('job_slug_changed', 'job', (int) $id, ['old_slug' => $job->slug, 'new_slug' => $newSlug]);
+                    $slugRenameTo = $newSlug;
+                } catch (\Throwable $ex) {
+                    log_message('error', 'Slug history insert failed: ' . $ex->getMessage());
+                }
+            }
+            $postData['slug'] = $newSlug;
+        }
+
         $this->jobModel->update($id, $postData);
+
+        // JobModel's beforeUpdate generateSlug() callback regenerates the
+        // slug from the title on every save, which would silently undo an
+        // admin rename. Apply an approved rename directly (the query
+        // builder does not fire model callbacks).
+        if ($slugRenameTo !== null) {
+            try {
+                $db = \Config\Database::connect();
+                $db->table('jobs')->where('id', $id)->update(['slug' => $slugRenameTo]);
+            } catch (\Throwable $ex) {
+                log_message('error', 'Slug rename apply failed: ' . $ex->getMessage());
+            }
+        }
 
         // If job was just approved during edit, trigger approval notifications
         if (!$wasAlreadyApproved && isset($postData['admin_status']) && $postData['admin_status'] === 'approved') {

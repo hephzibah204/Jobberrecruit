@@ -312,6 +312,93 @@
                         </a>
                     </div>
                 </div>
+
+                <!-- SEO SETTINGS CARD (Round 59) -->
+                <?php
+                $seoStateName = 'Nigeria';
+                foreach (($states ?? []) as $st) {
+                    if ((int) ($st->id ?? 0) === (int) $job->state_id) { $seoStateName = $st->name; break; }
+                }
+                $seoAutoTitle = $job->title . ' in ' . $seoStateName . ' — JobberRecruit';
+                $seoPlainDesc = trim(strip_tags((string) $job->description));
+                $seoAutoDesc  = (mb_strlen($seoPlainDesc) > 148) ? mb_substr($seoPlainDesc, 0, 145) . '...' : $seoPlainDesc;
+                ?>
+                <div class="card custom-card shadow-sm border-0 rounded-3 mb-3" id="seo-settings-card"
+                     data-auto-title="<?= esc($seoAutoTitle, 'attr') ?>" data-auto-desc="<?= esc($seoAutoDesc, 'attr') ?>">
+                    <div class="card-header bg-light">
+                        <h6 class="card-title mb-0 fw-bold"><i class="ti ti-search me-2 text-primary"></i>SEO Settings</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small">Control how this job appears on Google and social media. Leave any field blank to use the automatic value shown in its placeholder. Changes take effect when you save the job, including with Save &amp; Approve.</p>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="seo_slug">Job URL Slug</label>
+                            <div class="input-group">
+                                <span class="input-group-text small">/jobs/</span>
+                                <input type="text" name="slug" id="seo_slug" class="form-control" value="<?= esc($job->slug) ?>">
+                            </div>
+                            <small class="text-muted">If you change the URL, the old address redirects to the new one automatically.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="seo_title">SEO Title</label>
+                            <input type="text" name="seo_title" id="seo_title" class="form-control" maxlength="255" value="<?= esc($job->seo_title ?? '') ?>" placeholder="<?= esc($seoAutoTitle, 'attr') ?>">
+                            <small class="text-muted"><span id="seoTitleCount">0</span> characters (around 60 recommended)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="seo_description">Meta Description</label>
+                            <textarea name="seo_description" id="seo_description" class="form-control" rows="3" maxlength="320" placeholder="<?= esc($seoAutoDesc, 'attr') ?>"><?= esc($job->seo_description ?? '') ?></textarea>
+                            <small class="text-muted"><span id="seoDescCount">0</span> characters (around 155 recommended)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="seo_keywords">Focus Keywords</label>
+                            <input type="text" name="seo_keywords" id="seo_keywords" class="form-control" maxlength="255" value="<?= esc($job->seo_keywords ?? '') ?>" placeholder="e.g. graduate trainee jobs in Lagos, banking jobs Nigeria">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="og_title">Social Share Title (OG Title)</label>
+                            <input type="text" name="og_title" id="og_title" class="form-control" maxlength="255" value="<?= esc($job->og_title ?? '') ?>" placeholder="Automatic: the SEO title">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="og_description">Social Share Description</label>
+                            <textarea name="og_description" id="og_description" class="form-control" rows="2" maxlength="320" placeholder="Automatic: the meta description"><?= esc($job->og_description ?? '') ?></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="og_image">Social Share Image URL</label>
+                            <input type="text" name="og_image" id="og_image" class="form-control" maxlength="500" value="<?= esc($job->og_image ?? '') ?>" placeholder="Automatic: the employer logo">
+                            <small class="text-muted">Full URL or a site path such as images/share/job.jpg. Recommended 1200 x 630.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="canonical_url">Canonical URL</label>
+                            <input type="text" name="canonical_url" id="canonical_url" class="form-control" maxlength="500" value="<?= esc($job->canonical_url ?? '') ?>" placeholder="Automatic: this job's own URL">
+                            <small class="text-muted">Only set this if this job is a duplicate of another page that should get the ranking credit.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="hidden" name="seo_noindex" value="0">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" name="seo_noindex" value="1" id="seo_noindex_check" <?= !empty($job->seo_noindex) ? 'checked' : '' ?>>
+                                <label class="form-check-label fw-semibold" for="seo_noindex_check">
+                                    <i class="ti ti-eye-off text-secondary me-1"></i> Hide from Google (noindex)
+                                </label>
+                            </div>
+                            <small class="text-muted d-block ms-4">Removes the job from search results and the sitemap. The page itself stays live.</small>
+                        </div>
+
+                        <hr class="my-3">
+                        <label class="form-label fw-semibold">Google Preview</label>
+                        <div class="border rounded p-2 bg-white">
+                            <div class="small text-muted text-truncate" id="seoPrevUrl">jobberrecruit.com/jobs/<?= esc($job->slug) ?></div>
+                            <div class="text-truncate" style="color:#1a0dab;font-size:15px" id="seoPrevTitle"><?= esc($seoAutoTitle) ?></div>
+                            <div class="small" style="color:#4d5156" id="seoPrevDesc"><?= esc($seoAutoDesc) ?></div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -417,5 +504,31 @@
             if (targetBtn) { targetBtn.innerHTML = originalText; }
         });
     });
+</script>
+
+<script>
+    // SEO SETTINGS: live counters + Google preview (Round 59)
+    (function () {
+        var card = document.getElementById('seo-settings-card');
+        if (!card) return;
+        var titleIn = document.getElementById('seo_title');
+        var descIn  = document.getElementById('seo_description');
+        var slugIn  = document.getElementById('seo_slug');
+        var prevT = document.getElementById('seoPrevTitle');
+        var prevD = document.getElementById('seoPrevDesc');
+        var prevU = document.getElementById('seoPrevUrl');
+        var cntT  = document.getElementById('seoTitleCount');
+        var cntD  = document.getElementById('seoDescCount');
+        function refresh() {
+            if (cntT) cntT.textContent = titleIn.value.length;
+            if (cntD) cntD.textContent = descIn.value.length;
+            prevT.textContent = titleIn.value.trim() !== '' ? titleIn.value : card.dataset.autoTitle;
+            prevD.textContent = descIn.value.trim() !== '' ? descIn.value : card.dataset.autoDesc;
+            var slug = slugIn.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            prevU.textContent = 'jobberrecruit.com/jobs/' + (slug !== '' ? slug : '…');
+        }
+        [titleIn, descIn, slugIn].forEach(function (el) { if (el) el.addEventListener('input', refresh); });
+        refresh();
+    })();
 </script>
 <?= $this->endSection() ?>

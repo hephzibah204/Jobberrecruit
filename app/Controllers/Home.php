@@ -1181,6 +1181,22 @@ class Home extends BaseController
 
         $job = $query->first();
 
+        // Round 59: a renamed slug keeps working — 301 to the job's current slug.
+        if (!$job && !is_numeric($jobId)) {
+            try {
+                $db = \Config\Database::connect();
+                $history = $db->table('job_slug_history')->where('old_slug', $jobId)->orderBy('id', 'DESC')->get()->getRow();
+                if ($history) {
+                    $current = $jobModel->find((int) $history->job_id);
+                    if ($current && !empty($current->slug) && $current->slug !== $jobId) {
+                        return redirect()->to(base_url('jobs/' . $current->slug), 301);
+                    }
+                }
+            } catch (\Throwable $ex) {
+                log_message('error', 'Slug history lookup failed: ' . $ex->getMessage());
+            }
+        }
+
         if (!$job || strtolower((string) $job->admin_status) !== 'approved' || strtolower((string) $job->status) === 'draft') {
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Job not found');
         }
@@ -1329,13 +1345,26 @@ class Home extends BaseController
         $cleanDescription = strip_tags($job->description);
         $metaDescription = (mb_strlen($cleanDescription) > 148) ? mb_substr($cleanDescription, 0, 145) . '...' : $cleanDescription;
 
+        // Round 59: admin SEO overrides (Admin → Edit Job → SEO Settings).
+        // Every field is optional; an empty value falls back to the
+        // automatic value this page has always generated.
+        $seoTitle = trim((string) ($job->seo_title ?? ''));
+        $seoDesc  = trim((string) ($job->seo_description ?? ''));
+        $ogTitle  = trim((string) ($job->og_title ?? ''));
+        $ogDesc   = trim((string) ($job->og_description ?? ''));
+        $ogImage  = trim((string) ($job->og_image ?? ''));
+        if ($ogImage !== '' && ! preg_match('#^https?://#i', $ogImage)) {
+            $ogImage = base_url(ltrim($ogImage, '/'));
+        }
+        $canonicalUrl = trim((string) ($job->canonical_url ?? ''));
+
         $data = [
-            'title' => esc($job->title) . ' in ' . esc($job->location ?? 'Nigeria') . ' — JobberRecruit',
-            'meta_description' => $metaDescription,
-            'og_title' => esc($job->title) . ' — Apply Now on JobberRecruit',
-            'og_description' => $metaDescription,
-            'og_image' => !empty($job->company_logo) ? $job->company_logo : base_url('images/default-og-image.jpg'),
-            'noindex' => ($job->expiry_date && strtotime($job->expiry_date) < time()),
+            'title' => $seoTitle !== '' ? esc($seoTitle) : esc($job->title) . ' in ' . esc($job->location ?? 'Nigeria') . ' — JobberRecruit',
+            'meta_description' => $seoDesc !== '' ? $seoDesc : $metaDescription,
+            'og_title' => $ogTitle !== '' ? esc($ogTitle) : ($seoTitle !== '' ? esc($seoTitle) : esc($job->title) . ' — Apply Now on JobberRecruit'),
+            'og_description' => $ogDesc !== '' ? $ogDesc : ($seoDesc !== '' ? $seoDesc : $metaDescription),
+            'og_image' => $ogImage !== '' ? $ogImage : (!empty($job->company_logo) ? $job->company_logo : base_url('images/default-og-image.jpg')),
+            'noindex' => ($job->expiry_date && strtotime($job->expiry_date) < time()) || !empty($job->seo_noindex),
             'auth' => $this->auth,
             'job' => $job,
             'application_count' => model(\App\Models\JobApplicationModel::class)->where('job_id', $job->id)->countAllResults(),
@@ -1348,6 +1377,13 @@ class Home extends BaseController
             'questions' => $questions,
             'website_logo' => 'assets/imgs/logo.png',
         ];
+
+        if (!empty($job->seo_keywords)) {
+            $data['keywords'] = esc($job->seo_keywords, 'attr');
+        }
+        if ($canonicalUrl !== '') {
+            $data['canonical_url'] = $canonicalUrl;
+        }
 
         return view('home/view_job', $data);
     }
