@@ -468,15 +468,15 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
       <circle class="head" cx="200" cy="78" r="30" fill="var(--accent)"/>
     </svg>
     <div class="container hero-inner">
-      <p class="hero-tag"><svg aria-hidden="true"><use href="#i-shield"/></svg> Verified job platform · Nigeria</p>
+      <p class="hero-tag"><svg aria-hidden="true"><use href="#i-shield"/></svg> <?= page_section('home', 'hero_tag', 'Verified job platform · Nigeria') ?></p>
       <div class="hero-tabs" role="group" aria-label="Select your role">
         <button class="active" onclick="switchHero(this,'seeker')" aria-pressed="true"><svg aria-hidden="true"><use href="#i-search"/></svg> Job seeker</button>
         <button onclick="switchHero(this,'employer')" aria-pressed="false"><svg aria-hidden="true"><use href="#i-building"/></svg> Employer</button>
       </div>
       
       <div id="hero-seeker">
-        <h1>Find jobs, learn skills<br>&amp; <em>grow your career</em></h1>
-        <p class="hero-sub">Search verified jobs, build AI-powered resumes, practise interviews, earn professional certificates, and connect with top employers across Nigeria.</p>
+        <h1><?= page_section('home', 'hero_seeker_title', 'Find jobs, learn skills<br>&amp; <em>grow your career</em>') ?></h1>
+        <p class="hero-sub"><?= page_section('home', 'hero_seeker_sub', 'Search verified jobs, build AI-powered resumes, practise interviews, earn professional certificates, and connect with top employers across Nigeria.') ?></p>
         <form class="search-card" action="<?= base_url('jobs') ?>" method="get" role="search" aria-label="Job search form">
           <label for="q" class="sr-only">Job title or keyword</label>
           <div class="search-field"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" name="q" placeholder="e.g. Software Engineer" autocomplete="off" value="<?= esc($q) ?>"></div>
@@ -523,8 +523,8 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
       </div>
       
       <div id="hero-employer" hidden>
-        <h2 class="hero-employer-h2">Hire top Nigerian talent — <em>fast</em></h2>
-        <p class="hero-sub">Post your vacancy free and reach verified, pre-screened candidates across Lagos, Abuja, Port Harcourt, and every state in Nigeria.</p>
+        <h2 class="hero-employer-h2"><?= page_section('home', 'hero_employer_title', 'Hire top Nigerian talent — <em>fast</em>') ?></h2>
+        <p class="hero-sub"><?= page_section('home', 'hero_employer_sub', 'Post your vacancy free and reach verified, pre-screened candidates across Lagos, Abuja, Port Harcourt, and every state in Nigeria.') ?></p>
         <div class="hero-trust"><span><svg aria-hidden="true"><use href="#i-check"/></svg> Verified candidate pool</span><span><svg aria-hidden="true"><use href="#i-check"/></svg> Post your first job free</span><span><svg aria-hidden="true"><use href="#i-check"/></svg> Smart recruitment dashboard</span></div>
         <div class="hero-employer-actions">
           <a href="<?= base_url('employer/post-job') ?>" class="btn btn-accent"><svg aria-hidden="true"><use href="#i-edit"/></svg> Post a job free</a>
@@ -572,13 +572,13 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
     <div class="container">
       <p class="section-label"><svg aria-hidden="true"><use href="#i-star"/></svg> Hand-picked opportunities</p>
       <div class="jobs-header">
-        <h2 class="section-title" id="jobs-h">Recent jobs in <span>Nigeria</span></h2>
+        <h2 class="section-title" id="jobs-h"><?= page_section('home', 'jobs_title', 'Recent jobs in <span>Nigeria</span>') ?></h2>
         <div class="jobs-header-cta">
           <span class="jobs-total">Showing <strong><?= min(count($jobs), 8) ?></strong> of <strong class="live-count" data-count="<?= $activeJobsCount ?? 0 ?>" id="jobs-total-count"><?= number_format($activeJobsCount ?? 0) ?></strong>+ live jobs</span>
           <a href="<?= base_url('jobs') ?>" class="btn btn-outline">View all jobs →</a>
         </div>
       </div>
-      <p class="section-sub">Top companies are actively hiring. Don't miss your window.</p>
+      <p class="section-sub"><?= page_section('home', 'jobs_sub', 'Top companies are actively hiring. Don\'t miss your window.') ?></p>
       
       <div class="jobs-grid">
         <?php if (!empty($jobs)): ?>
@@ -679,10 +679,10 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
     <div class="container">
       <p class="section-label"><svg aria-hidden="true"><use href="#i-bag"/></svg> Find your field</p>
       <div class="jobs-header">
-        <h2 class="section-title" id="cat-h">Browse jobs by <span>category</span></h2>
+        <h2 class="section-title" id="cat-h"><?= page_section('home', 'categories_title', 'Browse jobs by <span>category</span>') ?></h2>
         <a href="<?= base_url('jobs') ?>" class="btn btn-outline">All categories →</a>
       </div>
-      <p class="section-sub">Explore opportunities across every industry in Nigeria — from technology to oil &amp; gas, healthcare, and beyond.</p>
+      <p class="section-sub"><?= page_section('home', 'categories_sub', 'Explore opportunities across every industry in Nigeria — from technology to oil &amp; gas, healthcare, and beyond.') ?></p>
       
       <div class="cat-grid">
         <?php
@@ -724,8 +724,8 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
   <section class="section" id="locations" aria-labelledby="loc-h">
     <div class="container">
       <p class="section-label"><svg aria-hidden="true"><use href="#i-pin"/></svg> Across Nigeria</p>
-      <h2 class="section-title" id="loc-h">Browse jobs by <span>location</span></h2>
-      <p class="section-sub">Jobs in top cities and states across Nigeria — or work remotely from anywhere.</p>
+      <h2 class="section-title" id="loc-h"><?= page_section('home', 'locations_title', 'Browse jobs by <span>location</span>') ?></h2>
+      <p class="section-sub"><?= page_section('home', 'locations_sub', 'Jobs in top cities and states across Nigeria — or work remotely from anywhere.') ?></p>
       
       <div class="loc-grid">
         <?php if (!empty($top_locations)): ?>
@@ -766,13 +766,13 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
   <section class="section hiw-bg" id="how-it-works" aria-labelledby="hiw-h">
     <div class="container">
       <p class="section-label"><svg aria-hidden="true"><use href="#i-rocket"/></svg> How it works</p>
-      <h2 class="section-title" id="hiw-h">Start your job search <span>in minutes</span></h2>
-      <p class="section-sub">Four simple steps from sign-up to getting hired — no confusion, no waiting.</p>
+      <h2 class="section-title" id="hiw-h"><?= page_section('home', 'hiw_title', 'Start your job search <span>in minutes</span>') ?></h2>
+      <p class="section-sub"><?= page_section('home', 'hiw_sub', 'Four simple steps from sign-up to getting hired — no confusion, no waiting.') ?></p>
       <div class="steps-grid">
-        <div class="step-card"><div class="step-num" aria-hidden="true"></div><div class="step-ic"><svg aria-hidden="true"><use href="#i-edit"/></svg></div><div class="step-title">Create a free account</div><p class="step-desc">Sign up in under 60 seconds. No card needed. Instant access to verified jobs across Nigeria.</p></div>
-        <div class="step-card"><div class="step-num" aria-hidden="true"></div><div class="step-ic"><svg aria-hidden="true"><use href="#i-doc"/></svg></div><div class="step-title">Build your AI resume</div><p class="step-desc">Use the AI resume builder to create an ATS-optimised resume tailored to your target roles.</p></div>
-        <div class="step-card"><div class="step-num" aria-hidden="true"></div><div class="step-ic"><svg aria-hidden="true"><use href="#i-search"/></svg></div><div class="step-title">Search &amp; apply</div><p class="step-desc">Filter by location, salary, category, or type. Apply to verified employers with a single click.</p></div>
-        <div class="step-card"><div class="step-num" aria-hidden="true"></div><div class="step-ic"><svg aria-hidden="true"><use href="#i-check-circle"/></svg></div><div class="step-title">Get hired</div><p class="step-desc">Practise with AI mock interviews, track your applications, and land your next role faster.</p></div>
+        <div class="step-card"><div class="step-num" aria-hidden="true"></div><div class="step-ic"><svg aria-hidden="true"><use href="#i-edit"/></svg></div><div class="step-title"><?= page_section('home', 'step1_title', 'Create a free account') ?></div><p class="step-desc"><?= page_section('home', 'step1_desc', 'Sign up in under 60 seconds. No card needed. Instant access to verified jobs across Nigeria.') ?></p></div>
+        <div class="step-card"><div class="step-num" aria-hidden="true"></div><div class="step-ic"><svg aria-hidden="true"><use href="#i-doc"/></svg></div><div class="step-title"><?= page_section('home', 'step2_title', 'Build your AI resume') ?></div><p class="step-desc"><?= page_section('home', 'step2_desc', 'Use the AI resume builder to create an ATS-optimised resume tailored to your target roles.') ?></p></div>
+        <div class="step-card"><div class="step-num" aria-hidden="true"></div><div class="step-ic"><svg aria-hidden="true"><use href="#i-search"/></svg></div><div class="step-title"><?= page_section('home', 'step3_title', 'Search &amp; apply') ?></div><p class="step-desc"><?= page_section('home', 'step3_desc', 'Filter by location, salary, category, or type. Apply to verified employers with a single click.') ?></p></div>
+        <div class="step-card"><div class="step-num" aria-hidden="true"></div><div class="step-ic"><svg aria-hidden="true"><use href="#i-check-circle"/></svg></div><div class="step-title"><?= page_section('home', 'step4_title', 'Get hired') ?></div><p class="step-desc"><?= page_section('home', 'step4_desc', 'Practise with AI mock interviews, track your applications, and land your next role faster.') ?></p></div>
       </div>
     </div>
   </section>
@@ -782,10 +782,10 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
     <div class="container">
       <p class="section-label"><svg aria-hidden="true"><use href="#i-cap"/></svg> Upskill &amp; certify</p>
       <div class="jobs-header">
-        <h2 class="section-title" id="train-h">Learn new skills &amp; earn <span>instant certificates</span></h2>
+        <h2 class="section-title" id="train-h"><?= page_section('home', 'training_title', 'Learn new skills &amp; earn <span>instant certificates</span>') ?></h2>
         <a href="<?= base_url('training') ?>" class="btn btn-outline">Browse courses →</a>
       </div>
-      <p class="section-sub">Industry-relevant courses — paid courses come with an employer-recognised certificate. Learn at your own pace.</p>
+      <p class="section-sub"><?= page_section('home', 'training_sub', 'Industry-relevant courses — paid courses come with an employer-recognised certificate. Learn at your own pace.') ?></p>
       
       <div class="course-grid">
         <?php if (!empty($featured_courses)): ?>

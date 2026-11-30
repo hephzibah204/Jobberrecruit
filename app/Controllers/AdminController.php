@@ -5249,6 +5249,175 @@ class AdminController extends BaseController
     }
 
     /**
+     * Round 57 (CMS rewire): editable marketing-page sections.
+     * The layout of each page stays in code; the copy lives in the
+     * page_sections table and is edited here, with a revision snapshot
+     * taken before every change so any edit can be rolled back.
+     */
+    private function sectionPageLabels(): array
+    {
+        return [
+            'home'              => 'Homepage',
+            'employers'         => 'Employers (Job Ads)',
+            'recruitment'       => 'Recruitment',
+            'cv-review'         => 'CV Review',
+            'candidate-hub'     => 'Candidate Hub',
+            'training'          => 'Training',
+            'candidate-pricing' => 'Candidate Pricing',
+            'webinars'          => 'Webinars',
+        ];
+    }
+
+    public function pageSections()
+    {
+        $sections = (new \App\Models\PageSectionModel())
+            ->orderBy('page_key', 'ASC')
+            ->orderBy('sort_order', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->findAll();
+
+        $grouped = [];
+        foreach ($sections as $section) {
+            $grouped[$section->page_key][] = $section;
+        }
+
+        $data = [
+            'title'      => 'Page Sections',
+            'user'       => $this->auth->user(),
+            'admin'      => $this->admin,
+            'grouped'    => $grouped,
+            'pageLabels' => $this->sectionPageLabels(),
+        ];
+        return view('admin/page_sections', $data);
+    }
+
+    public function editPageSection($id)
+    {
+        $section = (new \App\Models\PageSectionModel())->find($id);
+
+        if (! $section) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Section not found');
+        }
+
+        $revisions = (new \App\Models\PageSectionRevisionModel())
+            ->where('section_id', (int) $id)
+            ->orderBy('id', 'DESC')
+            ->findAll(10);
+
+        $data = [
+            'title'      => 'Edit Page Section',
+            'user'       => $this->auth->user(),
+            'admin'      => $this->admin,
+            'section'    => $section,
+            'revisions'  => $revisions,
+            'pageLabels' => $this->sectionPageLabels(),
+        ];
+        return view('admin/page_section_editor', $data);
+    }
+
+    public function savePageSection()
+    {
+        if (! $this->request->isAJAX()) {
+            return $this->response
+                ->setStatusCode(ResponseInterface::HTTP_FORBIDDEN);
+        }
+
+        $id = (int) $this->request->getPost('id');
+
+        if (! $this->validate([
+            'content'   => 'permit_empty|max_length[60000]',
+            'is_active' => 'permit_empty|in_list[0,1]',
+        ])) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => implode(', ', $this->validator->getErrors()),
+            ]);
+        }
+
+        $model   = new \App\Models\PageSectionModel();
+        $section = $model->find($id);
+
+        if (! $section) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Section not found',
+            ]);
+        }
+
+        $newContent = (string) $this->request->getPost('content');
+
+        // Snapshot the current value before overwriting it, so the edit
+        // can be rolled back from the revision list on the edit screen.
+        if ($newContent !== (string) $section->content) {
+            (new \App\Models\PageSectionRevisionModel())->insert([
+                'section_id'  => $id,
+                'old_content' => (string) $section->content,
+                'changed_by'  => (int) ($this->auth->user()->id ?? 0),
+                'created_at'  => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        $model->update($id, [
+            'content'   => $newContent,
+            'is_active' => (int) ($this->request->getPost('is_active') ?? $section->is_active),
+        ]);
+
+        $this->auditLog('page_section_updated', 'page_section', $id);
+
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => 'Section updated successfully',
+        ]);
+    }
+
+    public function restoreSectionRevision($revisionId)
+    {
+        if (! $this->request->isAJAX()) {
+            return $this->response
+                ->setStatusCode(ResponseInterface::HTTP_FORBIDDEN);
+        }
+
+        $revisionModel = new \App\Models\PageSectionRevisionModel();
+        $revision      = $revisionModel->find($revisionId);
+
+        if (! $revision) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Revision not found',
+            ]);
+        }
+
+        $model   = new \App\Models\PageSectionModel();
+        $section = $model->find((int) $revision->section_id);
+
+        if (! $section) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Section not found',
+            ]);
+        }
+
+        // Restoring is itself an edit: snapshot the value being replaced.
+        $revisionModel->insert([
+            'section_id'  => (int) $section->id,
+            'old_content' => (string) $section->content,
+            'changed_by'  => (int) ($this->auth->user()->id ?? 0),
+            'created_at'  => date('Y-m-d H:i:s'),
+        ]);
+
+        $model->update((int) $section->id, [
+            'content' => (string) $revision->old_content,
+        ]);
+
+        $this->auditLog('page_section_restored', 'page_section', (int) $section->id);
+
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => 'Section restored to the selected version',
+        ]);
+    }
+
+    /**
      * Delete a single candidate
      */
     public function deleteCandidate($id)

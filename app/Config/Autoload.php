@@ -88,5 +88,5 @@ class Autoload extends AutoloadConfig
      *
      * @var list<string>
      */
-    public $helpers = ['auth', 'setting', 'category', 'date', 'time'];
+    public $helpers = ['auth', 'setting', 'category', 'date', 'time', 'page_section'];
 }

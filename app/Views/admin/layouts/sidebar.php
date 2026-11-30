@@ -71,6 +71,7 @@ function openIf(array $paths)
                     ['Testimonials',        'admin/testimonials',           'ti-message-star',      'exact'],
                     ['FAQs',                'admin/faqs',                   'ti-help-circle',       'exact'],
                     ['Pages',               'admin/pages',                  'ti-file-text',         'exact'],
+                    ['Page Sections',       'admin/page-sections',          'ti-layout-sections',   'prefix'],
                     ['Newsletters',         'admin/newsletters',            'ti-mail',              'prefix'],
                     ['Email Templates',     'admin/email-templates',        'ti-mail-cog',          'prefix'],
                     ['Chatbot',             'admin/chatbot',                'ti-message-chatbot',   'exact'],

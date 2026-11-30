@@ -670,6 +670,10 @@ $routes->group('admin', ['filter' => 'adminAuth'], function ($routes) {
     $routes->get('pages/edit/(:num)', 'AdminController::editPage/$1');
     $routes->post('pages/save', 'AdminController::savePage');
     $routes->post('pages/delete/(:num)', 'AdminController::deletePage/$1');
+    $routes->get('page-sections', 'AdminController::pageSections');
+    $routes->get('page-sections/edit/(:num)', 'AdminController::editPageSection/$1');
+    $routes->post('page-sections/save', 'AdminController::savePageSection');
+    $routes->post('page-sections/restore/(:num)', 'AdminController::restoreSectionRevision/$1');
 
     // Affiliate Program
     $routes->get('affiliate/settings', 'ReferralController::adminSettings');
