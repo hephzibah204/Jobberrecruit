@@ -167,8 +167,8 @@
             <a href="<?= base_url() ?>">Home</a><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg><span aria-current="page">For employers</span>
           </nav>
           <div class="emp-eyebrow"><svg aria-hidden="true"><use href="#i-building"/></svg>For employers &amp; recruiters</div>
-          <h1>Post a Job.<br><em>Find Talent.</em> Done.</h1>
-          <p class="lede">Stop sifting through clutter. Get instant access to a pool of pre-verified candidates and go from &ldquo;post&rdquo; to &ldquo;interview&rdquo; in record time.</p>
+          <h1><?= page_section('employers', 'hero_title', 'Post a Job.<br><em>Find Talent.</em> Done.') ?></h1>
+          <p class="lede"><?= page_section('employers', 'hero_sub', 'Stop sifting through clutter. Get instant access to a pool of pre-verified candidates and go from &ldquo;post&rdquo; to &ldquo;interview&rdquo; in record time.') ?></p>
           <div class="emp-usps">
             <div class="emp-usp"><span class="emp-usp-ic"><svg aria-hidden="true"><use href="#i-rocket"/></svg></span><span class="emp-usp-tx"><strong>Slash hiring time</strong><span>Go from posted to shortlisted in record time</span></span></div>
             <div class="emp-usp"><span class="emp-usp-ic"><svg aria-hidden="true"><use href="#i-chart"/></svg></span><span class="emp-usp-tx"><strong>Boost quality</strong><span>Target the top 10% of talent, not just whoever is available</span></span></div>
@@ -213,7 +213,7 @@
     <div class="container">
       <div class="sec-head">
         <div class="section-label" style="margin:0 auto 14px"><svg aria-hidden="true"><use href="#i-spark"/></svg>More than just a job board</div>
-        <h2 class="section-title" id="feat-h">A full suite of <span>premium hiring tools</span></h2>
+        <h2 class="section-title" id="feat-h"><?= page_section('employers', 'features_title', 'A full suite of <span>premium hiring tools</span>') ?></h2>
         <p>When you post on JobberRecruit, you unlock everything you need to attract, screen and hire the right people faster.</p>
       </div>
       <div class="feat-grid">
@@ -235,7 +235,7 @@
     <div class="container">
       <div class="sec-head">
         <div class="section-label" style="margin:0 auto 14px"><svg aria-hidden="true"><use href="#i-users"/></svg>Your talent pool</div>
-        <h2 class="section-title" id="reach-h">Reach the candidates <span>your roles need</span></h2>
+        <h2 class="section-title" id="reach-h"><?= page_section('employers', 'reach_title', 'Reach the candidates <span>your roles need</span>') ?></h2>
         <p>A deep, active pool of pre-verified professionals across every major industry in Nigeria.</p>
       </div>
       <div class="reach">
@@ -260,7 +260,7 @@
     <div class="container">
       <div class="collab">
         <div class="collab-ic"><svg aria-hidden="true"><use href="#i-handshake"/></svg></div>
-        <h2>The Collaborator Ecosystem</h2>
+        <h2><?= page_section('employers', 'ecosystem_title', 'The Collaborator Ecosystem') ?></h2>
         <p>We&rsquo;ve partnered with influencers and career platforms across Nigeria. When we post your role, they repost &mdash; amplifying your reach exponentially beyond our own audience.</p>
       </div>
     </div>
@@ -272,7 +272,7 @@
       <div class="proof-grid">
         <div class="proof-left">
           <div class="section-label"><svg aria-hidden="true"><use href="#i-star"/></svg>Trusted at scale</div>
-          <h2 id="proof-h">Join the smartest hiring teams in Nigeria</h2>
+          <h2 id="proof-h"><?= page_section('employers', 'proof_title', 'Join the smartest hiring teams in Nigeria') ?></h2>
           <p>Over 160 companies &mdash; from agile SMEs to major multinationals &mdash; trust JobberRecruit every month to build their teams.</p>
           <div class="quote-card">
             <div class="quote-mark" aria-hidden="true">&ldquo;</div>
@@ -308,7 +308,7 @@
     <div class="container">
       <div class="sec-head">
         <div class="section-label" style="margin:0 auto 14px"><svg aria-hidden="true"><use href="#i-clock"/></svg>How it works</div>
-        <h2 class="section-title" id="works-h">Ready to find your <span>next great hire?</span></h2>
+        <h2 class="section-title" id="works-h"><?= page_section('employers', 'works_title', 'Ready to find your <span>next great hire?</span>') ?></h2>
         <p>It takes less than 10 minutes to get started.</p>
       </div>
       <div class="steps-grid">
@@ -328,7 +328,7 @@
     <div class="container">
       <div class="sec-head">
         <div class="section-label" style="margin:0 auto 14px"><svg aria-hidden="true"><use href="#i-coins"/></svg>Plans &amp; pricing</div>
-        <h2 class="section-title" id="price-h">Simple, transparent <span>job ad pricing</span></h2>
+        <h2 class="section-title" id="price-h"><?= page_section('employers', 'pricing_title', 'Simple, transparent <span>job ad pricing</span>') ?></h2>
         <p>Post your first job free, upgrade when you need more reach, or go unlimited with a subscription. No contracts.</p>
       </div>
 
@@ -413,7 +413,7 @@
     <div class="container">
       <div class="sec-head">
         <div class="section-label" style="margin:0 auto 14px"><svg aria-hidden="true"><use href="#i-rocket"/></svg>Subscribe &amp; save</div>
-        <h2 class="section-title" id="sub-h">Hiring often? <span>Go unlimited</span></h2>
+        <h2 class="section-title" id="sub-h"><?= page_section('employers', 'subs_title', 'Hiring often? <span>Go unlimited</span>') ?></h2>
         <p>For teams that hire continuously. Post unlimited premium jobs for one flat fee &mdash; the longer you commit, the more you save. Prepaid, no surprise renewals.</p>
       </div>
 
@@ -494,7 +494,7 @@
     <div class="container">
       <div class="sec-head">
         <div class="section-label" style="margin:0 auto 14px"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Full comparison</div>
-        <h2 class="section-title" id="cmp-h">Compare every <span>feature</span></h2>
+        <h2 class="section-title" id="cmp-h"><?= page_section('employers', 'compare_title', 'Compare every <span>feature</span>') ?></h2>
         <p>See exactly what&rsquo;s included in each plan, side by side.</p>
       </div>
       <div class="cmp-wrap">
@@ -529,7 +529,7 @@
     <div class="container">
       <div class="sec-head">
         <div class="section-label" style="margin:0 auto 14px"><svg aria-hidden="true"><use href="#i-spark"/></svg>Boosts &amp; add-ons</div>
-        <h2 class="section-title" id="addon-h">Give any post an <span>extra push</span></h2>
+        <h2 class="section-title" id="addon-h"><?= page_section('employers', 'addons_title', 'Give any post an <span>extra push</span>') ?></h2>
         <p>Optional boosts you can add to any plan at checkout or while your post is live.</p>
       </div>
       <div class="addon-grid">
@@ -546,7 +546,7 @@
       <div class="demo-band">
         <div class="demo-left">
           <div class="section-label"><svg aria-hidden="true"><use href="#i-headset"/></svg>Talk to sales</div>
-          <h2 id="demo-h">Talk to our team about the right plan</h2>
+          <h2 id="demo-h"><?= page_section('employers', 'demo_title', 'Talk to our team about the right plan') ?></h2>
           <p>Tell us what you&rsquo;re hiring for and a JobberRecruit specialist will recommend the best plan and answer your questions &mdash; no obligation.</p>
           <ul class="demo-perks">
             <li><svg aria-hidden="true"><use href="#i-check"/></svg>A quick 15-minute call, no obligation</li>
@@ -578,7 +578,7 @@
     <div class="container">
       <div class="sec-head">
         <div class="section-label" style="margin:0 auto 14px"><svg aria-hidden="true"><use href="#i-handshake"/></svg>Two ways to hire</div>
-        <h2 class="section-title" id="dual-h">Hire your way, <span>on your terms</span></h2>
+        <h2 class="section-title" id="dual-h"><?= page_section('employers', 'dual_title', 'Hire your way, <span>on your terms</span>') ?></h2>
         <p>Post it yourself with our self-serve plans, or let our recruiters headhunt and shortlist candidates for you.</p>
       </div>
       <div class="dual">
@@ -603,7 +603,7 @@
     <div class="container">
       <div class="sec-head">
         <div class="section-label" style="margin:0 auto 14px"><svg aria-hidden="true"><use href="#i-bulb"/></svg>Questions &amp; answers</div>
-        <h2 class="section-title" id="faq-h">Everything employers <span>ask us</span></h2>
+        <h2 class="section-title" id="faq-h"><?= page_section('employers', 'faq_title', 'Everything employers <span>ask us</span>') ?></h2>
       </div>
       <div class="faq-wrap">
         <?php if (!empty($pageFaqs)): ?>
@@ -626,7 +626,7 @@
   <section class="sec white" style="padding-top:0">
     <div class="container">
       <div class="final-cta">
-        <h2>Your next great hire is one post away</h2>
+        <h2><?= page_section('employers', 'cta_title', 'Your next great hire is one post away') ?></h2>
         <p>Hire through JobberRecruit. Create your employer account and post a job.</p>
         <div class="final-cta-actions">
           <a href="<?= base_url('employer/post-job') ?>" class="btn btn-accent btn-lg"><svg aria-hidden="true"><use href="#i-rocket"/></svg>Post your first job</a>

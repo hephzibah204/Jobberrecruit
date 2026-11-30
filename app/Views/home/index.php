@@ -846,7 +846,7 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
   <section class="section" id="testimonials" aria-labelledby="testi-h">
     <div class="container">
       <p class="section-label"><svg aria-hidden="true"><use href="#i-star"/></svg> Success stories</p>
-      <h2 class="section-title" id="testi-h">Nigerians are <span>getting hired</span></h2>
+      <h2 class="section-title" id="testi-h"><?= page_section('home', 'testi_title', 'Nigerians are <span>getting hired</span>') ?></h2>
       <p class="section-sub">Real people, real careers. Here's what they're saying about JobberRecruit.</p>
       
       <div class="testi-grid">
@@ -892,7 +892,7 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
     <div class="container newsletter-inner">
       <div class="newsletter-text">
         <p class="section-label"><svg aria-hidden="true"><use href="#i-mail"/></svg> Newsletter</p>
-        <h2 class="newsletter-title" id="news-h">Career tips &amp; job market insights, <span>straight to your inbox</span></h2>
+        <h2 class="newsletter-title" id="news-h"><?= page_section('home', 'newsletter_title', 'Career tips &amp; job market insights, <span>straight to your inbox</span>') ?></h2>
         <p class="newsletter-sub">Weekly advice on landing roles, salary trends, and hiring in Nigeria. No account needed — unsubscribe anytime.</p>
       </div>
       <form class="newsletter-form" action="<?= base_url('newsletter/subscribe') ?>" method="post" aria-label="Newsletter signup">
@@ -915,7 +915,7 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
         <div class="referral-band-text">
           <div class="ref-ic ref-ic--lg"><svg aria-hidden="true"><use href="#i-gift"/></svg></div>
           <div>
-            <h2 class="referral-band-title" id="ref-h">Refer &amp; earn <span>10% commission</span> — no limit</h2>
+            <h2 class="referral-band-title" id="ref-h"><?= page_section('home', 'referral_title', 'Refer &amp; earn <span>10% commission</span> — no limit') ?></h2>
             <p class="referral-band-sub">Sign up, share your link, and earn 10% every time someone you refer makes their first payment. Earnings go to your wallet and can be spent on JobberRecruit services (wallet funds are non-withdrawable).</p>
           </div>
         </div>
@@ -928,7 +928,7 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
   <section class="section faq-bg" id="faq" aria-labelledby="faq-h">
     <div class="container">
       <p class="section-label text-center" style="margin-left:auto;margin-right:auto"><svg aria-hidden="true"><use href="#i-bulb"/></svg> Got questions?</p>
-      <h2 class="section-title text-center" id="faq-h">Frequently asked <span>questions</span></h2>
+      <h2 class="section-title text-center" id="faq-h"><?= page_section('home', 'faq_title', 'Frequently asked <span>questions</span>') ?></h2>
       <div class="faq-list" itemscope itemtype="https://schema.org/FAQPage">
         <?php if (!empty($pageFaqs)): ?>
         <?php foreach ($pageFaqs as $faqIdx => $faq): ?>
@@ -952,7 +952,7 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
       <div class="dual-cta">
         <div class="cta-panel blue">
           <div class="cta-ic"><svg aria-hidden="true"><use href="#i-bag"/></svg></div>
-          <h2>Ready to find your next job?</h2>
+          <h2><?= page_section('home', 'cta_seeker_title', 'Ready to find your next job?') ?></h2>
           <p>Join the growing community of Nigerians using JobberRecruit to land great roles faster.</p>
           <ul class="cta-list" aria-label="Job seeker benefits">
             <li><svg aria-hidden="true"><use href="#i-check"/></svg> AI resume builder</li>
@@ -965,7 +965,7 @@ main, .section, .container, .jobs-header, .jobs-grid { background-color: transpa
         </div>
         <div class="cta-panel light">
           <div class="cta-ic"><svg aria-hidden="true"><use href="#i-rocket"/></svg></div>
-          <h2>Looking to hire? Post a job free</h2>
+          <h2><?= page_section('home', 'cta_employer_title', 'Looking to hire? Post a job free') ?></h2>
           <p>Post your vacancy free and reach verified candidates across Nigeria.</p>
           <ul class="cta-list" aria-label="Employer benefits">
             <li><svg aria-hidden="true"><use href="#i-check"/></svg> Post your first job free</li>

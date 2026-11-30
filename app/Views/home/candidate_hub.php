@@ -298,8 +298,8 @@
         <span aria-current="page">Candidate hub</span>
       </nav>
       <div class="ch-eyebrow"><svg aria-hidden="true"><use href="#chi-rocket"/></svg>Your candidate hub</div>
-      <h1>Your career, <span>all in one place</span></h1>
-      <p class="lede">Search jobs, build a standout CV, practise interviews, track your applications and learn from expert advice — everything you need to land your next role, free.</p>
+      <h1><?= page_section('candidate-hub', 'hero_title', 'Your career, <span>all in one place</span>') ?></h1>
+      <p class="lede"><?= page_section('candidate-hub', 'hero_sub', 'Search jobs, build a standout CV, practise interviews, track your applications and learn from expert advice — everything you need to land your next role, free.') ?></p>
       <form class="ch-search" role="search" onsubmit="return chGoSearch(event)">
         <div class="field"><svg aria-hidden="true"><use href="#chi-search"/></svg><input type="search" id="ch-q" placeholder="Job title, skill or company" aria-label="Search jobs"></div>
         <button type="submit" class="btn btn-accent">Search jobs</button>
@@ -334,7 +334,7 @@
     <div class="ch-pillar">
       <div>
         <div class="ch-pillar-label"><svg aria-hidden="true"><use href="#chi-search"/></svg>Find jobs</div>
-        <h2>Land a job that actually fits</h2>
+        <h2><?= page_section('candidate-hub', 'fit_title', 'Land a job that actually fits') ?></h2>
         <p>Skip the endless scrolling. Search verified roles, filter to exactly what you want, and let matched recommendations bring the right jobs to you.</p>
         <ul class="ch-pillar-list">
           <li><svg aria-hidden="true"><use href="#chi-check-circle"/></svg>Smart search &amp; filters by role, location and pay</li>
@@ -364,7 +364,7 @@
       </div>
       <div>
         <div class="ch-pillar-label"><svg aria-hidden="true"><use href="#chi-spark"/></svg>Career tools</div>
-        <h2>Get past the filter and into the interview</h2>
+        <h2><?= page_section('candidate-hub', 'filter_title', 'Get past the filter and into the interview') ?></h2>
         <p>Most CVs are rejected by software before a human sees them. Build an ATS-ready CV, rehearse real interview questions, and walk in knowing your worth.</p>
         <ul class="ch-pillar-list">
           <li><svg aria-hidden="true"><use href="#chi-check-circle"/></svg>AI Resume Builder with instant scoring</li>
@@ -381,7 +381,7 @@
     <div class="ch-pillar">
       <div>
         <div class="ch-pillar-label"><svg aria-hidden="true"><use href="#chi-sliders"/></svg>Track progress</div>
-        <h2>Always know your next move</h2>
+        <h2><?= page_section('candidate-hub', 'nextmove_title', 'Always know your next move') ?></h2>
         <p>No more wondering &ldquo;did they see it?&rdquo; See exactly where every application stands and what to do next &mdash; all in one place.</p>
         <ul class="ch-pillar-list">
           <li><svg aria-hidden="true"><use href="#chi-check-circle"/></svg>Live status on every application</li>
@@ -410,7 +410,7 @@
       </div>
       <div>
         <div class="ch-pillar-label"><svg aria-hidden="true"><use href="#chi-cap"/></svg>Learn &amp; grow</div>
-        <h2>Learn what hiring managers want</h2>
+        <h2><?= page_section('candidate-hub', 'learn_title', 'Learn what hiring managers want') ?></h2>
         <p>Get the inside track with free webinars, courses and guides from the people who actually do the hiring in Nigeria.</p>
         <ul class="ch-pillar-list">
           <li><svg aria-hidden="true"><use href="#chi-check-circle"/></svg>Live and on-demand career webinars</li>
@@ -432,7 +432,7 @@
   <div class="container">
     <div class="ch-sec-head">
       <div class="ch-sec-label"><svg aria-hidden="true"><use href="#chi-spark"/></svg>Career resources</div>
-      <h2 id="ch-tools-h">Everything you need to <span>stand out</span></h2>
+      <h2 id="ch-tools-h"><?= page_section('candidate-hub', 'tools_title', 'Everything you need to <span>stand out</span>') ?></h2>
       <p>Six career resources designed to help you get noticed, prepare, and land the offer.</p>
     </div>
     <div class="ch-tools-grid">
@@ -451,7 +451,7 @@
   <div class="container">
     <div class="ch-sec-head">
       <div class="ch-sec-label"><svg aria-hidden="true"><use href="#chi-building"/></svg>Browse by field</div>
-      <h2 id="ch-cat-h">Find jobs in <span>your industry</span></h2>
+      <h2 id="ch-cat-h"><?= page_section('candidate-hub', 'categories_title', 'Find jobs in <span>your industry</span>') ?></h2>
     </div>
     <div class="ch-cat-grid">
       <a class="ch-cat-chip" href="<?= base_url('jobs?category=it') ?>"><span class="ch-cat-ic"><svg aria-hidden="true"><use href="#chi-chip"/></svg></span><span class="ch-cat-tx"><h4>IT &amp; Software</h4><p>Browse open roles</p></span></a>
@@ -471,7 +471,7 @@
   <div class="container">
     <div class="ch-sec-head">
       <div class="ch-sec-label"><svg aria-hidden="true"><use href="#chi-rocket"/></svg>Get started</div>
-      <h2 id="ch-start-h">Start in <span>three simple steps</span></h2>
+      <h2 id="ch-start-h"><?= page_section('candidate-hub', 'steps_title', 'Start in <span>three simple steps</span>') ?></h2>
     </div>
     <div class="ch-start-grid">
       <div class="ch-start-card"><div class="ch-start-num">1</div><h3>Create your free account</h3><p>Sign up and build your candidate profile.</p></div>
@@ -486,7 +486,7 @@
   <div class="container">
     <div class="ch-sec-head">
       <div class="ch-sec-label"><svg aria-hidden="true"><use href="#chi-doc"/></svg>Career advice</div>
-      <h2 id="ch-adv-h">Latest <span>career guides</span></h2>
+      <h2 id="ch-adv-h"><?= page_section('candidate-hub', 'guides_title', 'Latest <span>career guides</span>') ?></h2>
       <p>Practical, Nigeria-specific advice to help you at every stage.</p>
     </div>
     <div class="ch-adv-grid">
@@ -520,7 +520,7 @@
   <div class="container">
     <div class="ch-sec-head">
       <div class="ch-sec-label"><svg aria-hidden="true"><use href="#chi-bulb"/></svg>Questions &amp; answers</div>
-      <h2 id="ch-faq-h">Job seeker <span>FAQ</span></h2>
+      <h2 id="ch-faq-h"><?= page_section('candidate-hub', 'faq_title', 'Job seeker <span>FAQ</span>') ?></h2>
     </div>
     <div class="ch-faq-wrap">
       <?php if (!empty($pageFaqs)): ?>
@@ -540,7 +540,7 @@
 <section class="ch-sec ch-white" style="padding-top:0">
   <div class="container">
     <div class="ch-final-cta">
-      <h2>Ready to land your next role?</h2>
+      <h2><?= page_section('candidate-hub', 'cta_title', 'Ready to land your next role?') ?></h2>
       <p>Create your free candidate account and get the jobs, tools and guidance to move your career forward.</p>
       <div class="ch-final-cta-actions">
         <a href="<?= base_url('register?type=candidate') ?>" class="btn btn-accent btn-lg"><svg aria-hidden="true"><use href="#chi-rocket"/></svg>Create free account</a>

@@ -910,8 +910,8 @@ svg { flex-shrink: 0; }
     <div class="cvr-hero-inner">
       <div>
         <div class="cvr-eyebrow"><svg aria-hidden="true"><use href="#i-star"/></svg>Professional CV review</div>
-        <h1 id="cvr-h1">Professional <span>CV Review</span></h1>
-        <p class="cvr-hero-lede">Get practical feedback on your CV's structure, clarity, keywords and relevance to your target role.</p>
+        <h1 id="cvr-h1"><?= page_section('cv-review', 'hero_title', 'Professional <span>CV Review</span>') ?></h1>
+        <p class="cvr-hero-lede"><?= page_section('cv-review', 'hero_sub', 'Get practical feedback on your CV\'s structure, clarity, keywords and relevance to your target role.') ?></p>
         <div class="cvr-hero-cta">
           <a href="#pricing" class="btn btn-accent btn-lg">Get your CV reviewed</a>
           <a href="#how" class="btn btn-ghost-light btn-lg">How it works</a>
@@ -927,7 +927,7 @@ svg { flex-shrink: 0; }
   <div class="container">
     <div class="cvr-sec-head">
       <div class="cvr-label"><svg aria-hidden="true"><use href="#i-sliders"/></svg>How it works</div>
-      <h2 id="how-h">Your CV review <span>journey</span></h2>
+      <h2 id="how-h"><?= page_section('cv-review', 'journey_title', 'Your CV review <span>journey</span>') ?></h2>
       <p>Four simple steps to a standout CV that gets you noticed by recruiters and hiring managers.</p>
     </div>
     <div class="cvr-steps">
@@ -964,7 +964,7 @@ svg { flex-shrink: 0; }
   <div class="container">
     <div class="cvr-sec-head">
       <div class="cvr-label"><svg aria-hidden="true"><use href="#i-coins"/></svg>Pricing</div>
-      <h2 id="price-h">Choose your <span>review package</span></h2>
+      <h2 id="price-h"><?= page_section('cv-review', 'pricing_title', 'Choose your <span>review package</span>') ?></h2>
       <p>Select the level of feedback that matches your career goals and budget. All prices in Nigerian Naira.</p>
     </div>
     <div class="cvr-pricing">
@@ -1030,7 +1030,7 @@ svg { flex-shrink: 0; }
     <div class="cvr-proof">
       <div class="cvr-proof-text">
         <div class="cvr-label"><svg aria-hidden="true"><use href="#i-eye"/></svg>What you get</div>
-        <h2 id="proof-h">A clear, <span>actionable report</span> &mdash; not vague advice</h2>
+        <h2 id="proof-h"><?= page_section('cv-review', 'proof_title', 'A clear, <span>actionable report</span> &mdash; not vague advice') ?></h2>
         <p>Every review delivers a structured report you can act on immediately, with specific examples drawn from your own CV.</p>
         <ul class="cvr-proof-list">
           <li><svg aria-hidden="true"><use href="#i-check"/></svg> Before-and-after rewrites of your weakest sections</li>
@@ -1072,7 +1072,7 @@ svg { flex-shrink: 0; }
   <div class="container">
     <div class="cvr-sec-head">
       <div class="cvr-label"><svg aria-hidden="true"><use href="#i-sliders"/></svg>What we review</div>
-      <h2 id="rev-h">Comprehensive <span>CV analysis</span></h2>
+      <h2 id="rev-h"><?= page_section('cv-review', 'analysis_title', 'Comprehensive <span>CV analysis</span>') ?></h2>
       <p>Every CV undergoes a thorough multi-point inspection across these key areas.</p>
     </div>
     <div class="cvr-review-grid">
@@ -1092,7 +1092,7 @@ svg { flex-shrink: 0; }
   <div class="container">
     <div class="cvr-signin">
       <div class="cvr-signin-ic"><svg aria-hidden="true"><use href="#i-lock"/></svg></div>
-      <h2 id="si-h">Ready to submit your CV?</h2>
+      <h2 id="si-h"><?= page_section('cv-review', 'submit_title', 'Ready to submit your CV?') ?></h2>
       <p>You'll need a free account to upload your CV and receive your review. It takes less than a minute.</p>
       <div class="cvr-signin-actions">
         <a href="<?= base_url('login?redirect=/cv-review') ?>"/ class="btn btn-primary">Sign in</a>
@@ -1108,7 +1108,7 @@ svg { flex-shrink: 0; }
   <div class="container">
     <div class="cvr-sec-head">
       <div class="cvr-label"><svg aria-hidden="true"><use href="#i-bulb"/></svg>FAQ</div>
-      <h2 id="faq-h">Frequently asked <span>questions</span></h2>
+      <h2 id="faq-h"><?= page_section('cv-review', 'faq_title', 'Frequently asked <span>questions</span>') ?></h2>
       <p>Everything you need to know about our CV review service.</p>
     </div>
     <div class="cvr-faq">
@@ -1131,7 +1131,7 @@ svg { flex-shrink: 0; }
 <!-- FINAL CTA -->
 <section class="cvr-final" aria-labelledby="final-h">
   <div class="container">
-    <h2 id="final-h">Ready to transform your CV?</h2>
+    <h2 id="final-h"><?= page_section('cv-review', 'final_title', 'Ready to transform your CV?') ?></h2>
     <p>Join thousands of professionals who landed their dream jobs after a professional CV review. Start your journey today.</p>
     <a href="#pricing" class="btn btn-accent btn-lg">Get your CV reviewed</a>
   </div>

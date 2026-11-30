@@ -53,8 +53,8 @@
         <div class="rs-hero-inner">
             <div>
                 <div class="rs-eyebrow"><svg aria-hidden="true" width="14" height="14"><use href="#i-handshake"/></svg>Done-for-you recruitment</div>
-                <h1>Transform your business with <em>precision hiring</em></h1>
-                <p class="lede">Stop searching. Start hiring. We don't just fill vacancies — we analyse your business DNA to find the talent that drives profit and culture.</p>
+                <h1><?= page_section('recruitment', 'hero_title', 'Transform your business with <em>precision hiring</em>') ?></h1>
+                <p class="lede"><?= page_section('recruitment', 'hero_sub', 'Stop searching. Start hiring. We don\'t just fill vacancies — we analyse your business DNA to find the talent that drives profit and culture.') ?></p>
                 <div class="rs-hero-actions">
                     <a href="#inquiry" class="btn btn-warning btn-lg"><svg aria-hidden="true" width="16" height="16"><use href="#i-search"/></svg>Request candidate quote</a>
                     <a href="#services" class="btn btn-outline-light btn-lg">View our services</a>
@@ -94,7 +94,7 @@
     <div class="container">
         <div class="sec-head">
             <div class="section-label mx-auto"><svg aria-hidden="true" width="13" height="13"><use href="#i-spark"/></svg>Recruitment reimagined</div>
-            <h2 class="section-title" id="phil-h">A résumé tells only <span>half the story</span></h2>
+            <h2 class="section-title" id="phil-h"><?= page_section('recruitment', 'philosophy_title', 'A résumé tells only <span>half the story</span>') ?></h2>
             <p>While other agencies match keywords, we match potential to purpose. A "Marketing Manager" in a startup needs a different mindset than one in a multinational — so we dig into your culture to design a strategy that fits.</p>
         </div>
         <div class="phil-grid">
@@ -111,7 +111,7 @@
         <div class="adv-grid">
             <div class="adv-left">
                 <div class="section-label"><svg aria-hidden="true" width="13" height="13"><use href="#i-globe"/></svg>360-degree digital reach</div>
-                <h2 id="adv-h">We don't rely on luck. We rely on reach.</h2>
+                <h2 id="adv-h"><?= page_section('recruitment', 'advantage_title', 'We don\'t rely on luck. We rely on reach.') ?></h2>
                 <p>JobberRecruit leverages a massive digital ecosystem to put your role in front of the right people — including the passive talent your competitors can't see.</p>
                 <div class="adv-reach">
                     <div class="adv-reach-item"><span class="adv-reach-ic ari-1"><svg aria-hidden="true" width="21" height="21"><use href="#i-users"/></svg></span><span class="adv-reach-tx"><strong>Active social communities</strong><span>Thousands of members in our niche WhatsApp and Telegram groups.</span></span></div>
@@ -147,7 +147,7 @@
     <div class="container">
         <div class="sec-head">
             <div class="section-label mx-auto"><svg aria-hidden="true" width="13" height="13"><use href="#i-building"/></svg>What we do</div>
-            <h2 class="section-title" id="svc-h">Comprehensive <span>staffing solutions</span></h2>
+            <h2 class="section-title" id="svc-h"><?= page_section('recruitment', 'services_title', 'Comprehensive <span>staffing solutions</span>') ?></h2>
             <p>As a premier recruitment company in Nigeria, we offer tailored solutions across the private, public and NGO sectors.</p>
         </div>
         <div class="svc-grid">
@@ -200,7 +200,7 @@
     <div class="container">
         <div class="sec-head">
             <div class="section-label mx-auto"><svg aria-hidden="true" width="13" height="13"><use href="#i-sliders"/></svg>How we work</div>
-            <h2 class="section-title" id="proc-h">From brief to <span>great hire</span></h2>
+            <h2 class="section-title" id="proc-h"><?= page_section('recruitment', 'process_title', 'From brief to <span>great hire</span>') ?></h2>
             <p>A clear, transparent process that keeps you informed at every step.</p>
         </div>
         <div class="proc-grid">
@@ -218,7 +218,7 @@
         <div class="inq-grid">
             <div class="inq-left">
                 <div class="section-label"><svg aria-hidden="true" width="13" height="13"><use href="#i-handshake"/></svg>Ready to hire? Let's talk</div>
-                <h2 id="inq-h">Tell us who you're looking for, and we'll do the rest</h2>
+                <h2 id="inq-h"><?= page_section('recruitment', 'inquiry_title', 'Tell us who you\'re looking for, and we\'ll do the rest') ?></h2>
                 <p>Share your hiring needs and our team will get back to you with a tailored candidate quote — usually within one business day.</p>
                 <div class="inq-trust">
                     <div class="inq-trust-item"><svg aria-hidden="true" width="18" height="18"><use href="#i-check"/></svg>No charge to request a quote</div>
@@ -276,7 +276,7 @@
     <div class="container">
         <div class="sec-head">
             <div class="section-label mx-auto"><svg aria-hidden="true" width="13" height="13"><use href="#i-shield"/></svg>Hire with more confidence</div>
-            <h2 class="section-title" id="dual-h">Prefer to <span>do it yourself?</span></h2>
+            <h2 class="section-title" id="dual-h"><?= page_section('recruitment', 'dual_title', 'Prefer to <span>do it yourself?</span>') ?></h2>
             <p>Turn interest into qualified applications with flexible hiring tools, employer branding and faster screening workflows.</p>
         </div>
         <div class="dual">
@@ -289,7 +289,7 @@
 <!-- FAQ -->
 <section class="sec tint" aria-labelledby="faq-h">
     <div class="container">
-        <div class="sec-head"><div class="section-label mx-auto"><svg aria-hidden="true" width="13" height="13"><use href="#i-bulb"/></svg>Questions &amp; answers</div><h2 class="section-title" id="faq-h">Recruitment services <span>FAQ</span></h2></div>
+        <div class="sec-head"><div class="section-label mx-auto"><svg aria-hidden="true" width="13" height="13"><use href="#i-bulb"/></svg>Questions &amp; answers</div><h2 class="section-title" id="faq-h"><?= page_section('recruitment', 'faq_title', 'Recruitment services <span>FAQ</span>') ?></h2></div>
         <div class="faq-wrap">
             <?php if (!empty($pageFaqs)): ?>
             <?php foreach ($pageFaqs as $faq): ?>

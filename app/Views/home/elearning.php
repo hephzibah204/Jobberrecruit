@@ -88,8 +88,8 @@ foreach (array_slice($courses, 0, 10) as $index => $course) {
     <div class="container tr-hero-inner">
       <div class="tr-hero-text">
         <p class="tr-hero-tag"><svg aria-hidden="true"><use href="#i-cap"/></svg> Training marketplace</p>
-        <h1>Learn practical skills with <span style="color:var(--accent)">admin-curated</span> free &amp; premium courses</h1>
-        <p class="tr-hero-sub">Explore job-ready training, interview prep, hiring playbooks, and AI-driven career development resources built for JobberRecruit users.</p>
+        <h1><?= page_section('training', 'hero_title', 'Learn practical skills with <span style="color:var(--accent)">admin-curated</span> free &amp; premium courses') ?></h1>
+        <p class="tr-hero-sub"><?= page_section('training', 'hero_sub', 'Explore job-ready training, interview prep, hiring playbooks, and AI-driven career development resources built for JobberRecruit users.') ?></p>
         <div class="tr-hero-actions">
           <a href="#catalog" class="btn btn-accent"><svg aria-hidden="true"><use href="#i-search"/></svg> Browse courses</a>
           <a href="<?= base_url('cv-review') ?>" class="btn btn-white">Get CV reviewed</a>
@@ -119,7 +119,7 @@ foreach (array_slice($courses, 0, 10) as $index => $course) {
     <section class="section" id="featured" aria-labelledby="feat-h">
       <div class="container">
         <p class="section-label"><svg aria-hidden="true"><use href="#i-star"/></svg> Featured courses</p>
-        <h2 class="section-title" id="feat-h">Top picks for <span>candidates &amp; employers</span></h2>
+        <h2 class="section-title" id="feat-h"><?= page_section('training', 'featured_title', 'Top picks for <span>candidates &amp; employers</span>') ?></h2>
         <p class="section-sub">Hand-picked by our admin team — courses marked "Feature this course" appear here first.</p>
 
         <div class="feat-course-grid">
@@ -167,7 +167,7 @@ foreach (array_slice($courses, 0, 10) as $index => $course) {
     <div class="container">
       <p class="section-label"><svg aria-hidden="true"><use href="#i-bag"/></svg> Course catalog</p>
       <div class="jobs-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:6px;">
-        <h2 class="section-title" id="cat-h">Find the right <span>training path</span></h2>
+        <h2 class="section-title" id="cat-h"><?= page_section('training', 'categories_title', 'Find the right <span>training path</span>') ?></h2>
         <span class="section-sub" style="margin:0">Showing <strong style="color:var(--brand)"><?= count($courses) ?></strong> of <strong class="live-count" data-count="<?= $totalActive ?? count($courses) ?>" style="color:var(--brand)"><?= $totalActive ?? count($courses) ?></strong> courses</span>
       </div>
       <p class="section-sub">Filter by level, content type, or price to find a course that fits your goals.</p>
@@ -307,7 +307,7 @@ foreach (array_slice($courses, 0, 10) as $index => $course) {
   <section class="section" aria-labelledby="hiw-h">
     <div class="container">
       <p class="section-label"><svg aria-hidden="true"><use href="#i-spark"/></svg> How it works</p>
-      <h2 class="section-title" id="hiw-h">Simple steps to <span>advance your career</span></h2>
+      <h2 class="section-title" id="hiw-h"><?= page_section('training', 'hiw_title', 'Simple steps to <span>advance your career</span>') ?></h2>
       <p class="section-sub">Upgrade your credentials and stand out to recruiters in four simple steps.</p>
 
       <div class="steps-grid">
@@ -361,7 +361,7 @@ foreach (array_slice($courses, 0, 10) as $index => $course) {
   <section class="section testi-bg" aria-labelledby="testi-h">
     <div class="container">
       <p class="section-label"><svg aria-hidden="true"><use href="#i-users"/></svg> Success stories</p>
-      <h2 class="section-title" id="testi-h">Hear from our <span>successful alumni</span></h2>
+      <h2 class="section-title" id="testi-h"><?= page_section('training', 'testimonials_title', 'Hear from our <span>successful alumni</span>') ?></h2>
       <p class="section-sub">Thousands of Nigerian job seekers have used our courses to level up their careers.</p>
 
       <div class="testi-grid">
@@ -415,7 +415,7 @@ foreach (array_slice($courses, 0, 10) as $index => $course) {
     <div class="container" style="max-width:800px">
       <div class="text-center" style="margin-bottom:40px">
         <p class="section-label"><svg aria-hidden="true"><use href="#i-bulb"/></svg> FAQ</p>
-        <h2 class="section-title" id="faq-h">Frequently asked <span>questions</span></h2>
+        <h2 class="section-title" id="faq-h"><?= page_section('training', 'faq_title', 'Frequently asked <span>questions</span>') ?></h2>
         <p class="section-sub" style="margin:0 auto">Find quick answers to common questions about our marketplace.</p>
       </div>
 
@@ -451,7 +451,7 @@ foreach (array_slice($courses, 0, 10) as $index => $course) {
       <div class="dual-cta">
         <div class="cta-panel blue">
           <div class="cta-ic"><svg aria-hidden="true"><use href="#i-cap"/></svg></div>
-          <h2>Ready to upskill?</h2>
+          <h2><?= page_section('training', 'cta_upskill_title', 'Ready to upskill?') ?></h2>
           <p>Create a free account to enrol, track progress, and download certificates.</p>
           <ul class="cta-list" aria-label="Learner benefits">
             <li><svg aria-hidden="true"><use href="#i-check"/></svg> Free &amp; paid courses</li>
@@ -462,7 +462,7 @@ foreach (array_slice($courses, 0, 10) as $index => $course) {
         </div>
         <div class="cta-panel light">
           <div class="cta-ic"><svg aria-hidden="true"><use href="#i-rocket"/></svg></div>
-          <h2>Want to publish a course?</h2>
+          <h2><?= page_section('training', 'cta_publish_title', 'Want to publish a course?') ?></h2>
           <p>Partner with JobberRecruit to reach job seekers across Nigeria.</p>
           <ul class="cta-list" aria-label="Instructor benefits">
             <li><svg aria-hidden="true"><use href="#i-check"/></svg> Reach a built-in audience</li>
