@@ -512,10 +512,10 @@ $langsDone      = !empty($checklistByKey['language']['done']);
                 </div>
             </details>
 
-            <!-- ══ 6. EDUCATION (12%) ══ -->
+            <!-- ══ 6. EDUCATION (20%) ══ -->
             <details class="cv-card <?= $eduDone ? 'is-complete' : '' ?>" id="sec-education">
                 <summary class="cv-card-header">
-                    <span class="cv-card-title"><svg aria-hidden="true"><use href="#i-grad"/></svg> Education History <span class="badge-pct">12%</span></span>
+                    <span class="cv-card-title"><svg aria-hidden="true"><use href="#i-grad"/></svg> Education History <span class="badge-pct">20%</span></span>
                     <span class="cv-card-done <?= $eduDone ? 'complete' : 'incomplete' ?>"><?= $eduDone ? (!empty($education) ? count($education) . ' added' : 'Complete') : 'Incomplete' ?></span>
                     <svg class="cv-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
                 </summary>
@@ -563,10 +563,10 @@ $langsDone      = !empty($checklistByKey['language']['done']);
                 </div>
             </details>
 
-            <!-- ══ 7. SKILLS (10%) ══ -->
+            <!-- ══ 7. SKILLS (2%) ══ -->
             <details class="cv-card <?= !empty($candidate->skills) ? 'is-complete' : '' ?>" id="sec-skills">
                 <summary class="cv-card-header">
-                    <span class="cv-card-title"><svg aria-hidden="true"><use href="#i-zap"/></svg> Skills <span class="badge-pct">10%</span></span>
+                    <span class="cv-card-title"><svg aria-hidden="true"><use href="#i-zap"/></svg> Skills <span class="badge-pct">2%</span></span>
                     <span class="cv-card-done <?= !empty($candidate->skills) ? 'complete' : 'incomplete' ?>"><?= !empty($candidate->skills) ? 'Complete' : 'Incomplete' ?></span>
                     <svg class="cv-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
                 </summary>

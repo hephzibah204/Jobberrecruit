@@ -155,7 +155,7 @@ class JobSeeker extends Entity
         $expDone = $expCount > 0;
         $expPoints = $expDone ? 20 : 0;
 
-        // 6. Education (12%) - Core required section
+        // 6. Education (20%) - Core required section (weight raised 12 -> 20, 2026-11-30)
         $eduCount = !empty($this->educations) && is_countable($this->educations) ? count($this->educations) : 0;
         if ($eduCount === 0) {
             try {
@@ -163,11 +163,11 @@ class JobSeeker extends Entity
             } catch (\Throwable $e) {}
         }
         $eduDone = $eduCount > 0;
-        $eduPoints = $eduDone ? 12 : 0;
+        $eduPoints = $eduDone ? 20 : 0;
 
-        // 7. Skills (10%)
+        // 7. Skills (2%) (weight lowered 10 -> 2, 2026-11-30)
         $hasSkills = !empty(trim((string)$this->skills));
-        $skillsPoints = $hasSkills ? 10 : 0;
+        $skillsPoints = $hasSkills ? 2 : 0;
 
         // 8. Portfolio (3%) - Optional
         $hasPortfolio = !empty(trim((string)$this->portfolio));
@@ -248,7 +248,7 @@ class JobSeeker extends Entity
             [
                 'key'          => 'education',
                 'title'        => 'Education',
-                'max_points'   => 12,
+                'max_points'   => 20,
                 'points'       => $eduPoints,
                 'done'         => $eduDone,
                 'optional'     => false,
@@ -259,7 +259,7 @@ class JobSeeker extends Entity
             [
                 'key'          => 'skills',
                 'title'        => 'Skills',
-                'max_points'   => 10,
+                'max_points'   => 2,
                 'points'       => $skillsPoints,
                 'done'         => $hasSkills,
                 'optional'     => false,

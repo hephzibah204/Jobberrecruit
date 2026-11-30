@@ -67,7 +67,9 @@ $savedJobsCount = 0;
 $pendingAptitudeCount = 0;
 if (!$isEmployer && isset($user) && $user) {
     try {
-        $savedJobsCount = model(\App\Models\SavedJobModel::class)->where('user_id', $user->id)->countAllResults();
+        // Round 58: badge counts only displayable saved jobs (job exists
+        // and is open), the same definition the Saved Jobs page lists.
+        $savedJobsCount = model(\App\Models\SavedJobModel::class)->countDisplayableSavedJobs((int) $user->id);
     } catch (\Throwable $e) {
         $savedJobsCount = 0;
     }

@@ -162,61 +162,7 @@ class Home extends BaseController
             $cache->save($jobsCacheKey, $jobs, 3600);
         }
 
-        $employerUserIds = [];
-        foreach ($jobs as $job) {
-            if (!empty($job->employer_user_id)) {
-                $employerUserIds[] = $job->employer_user_id;
-            }
-        }
-
-        $activeSubsMap = [];
-        if (!empty($employerUserIds)) {
-            $subscriptionModel = model(UserSubscriptionModel::class);
-            $activeSubs = $subscriptionModel
-                ->select('user_subscriptions.user_id, plans.features')
-                ->join('plans', 'plans.id = user_subscriptions.plan_id', 'left')
-                ->where('user_subscriptions.is_active', 1)
-                ->whereIn('user_subscriptions.user_id', array_unique($employerUserIds))
-                ->findAll();
-
-            foreach ($activeSubs as $sub) {
-                $userId = is_array($sub) ? $sub['user_id'] : $sub->user_id;
-                $features = is_array($sub) ? $sub['features'] : $sub->features;
-                $activeSubsMap[$userId] = $features;
-            }
-        }
-
-        foreach ($jobs as &$job) {
-            $planFeatures = [];
-            $featuresJson = $activeSubsMap[$job->employer_user_id] ?? null;
-
-            if ($featuresJson && !empty($featuresJson)) {
-                $planFeatures = planFeatures(json_decode($featuresJson, true));
-            }
-
-            // Use the employer's explicit verification status, not a job-level flag.
-            // Some verification workflows update status without the legacy boolean.
-            $verificationStatus = strtolower(trim((string) ($job->employer_verification_status ?? '')));
-            $employerVerified = $verificationStatus === 'verified'
-                || (in_array($verificationStatus, ['', 'unverified'], true) && (int) ($job->employer_is_verified ?? 0) === 1);
-
-            $isConfidential = (!empty($planFeatures['anonymous']) && !empty($job->is_anonymous)) || !empty($job->anonymous) || !empty($job->is_anonymous);
-
-            if ($isConfidential) {
-                $job->anonymous = 1;
-                $job->is_anonymous = 1;
-                $job->is_confidential = true;
-                $job->employer_name = 'Confidential Employer';
-                $job->employer_tagline = null;
-                $job->company_logo  = base_url('images/favicon.png');
-                $job->is_verified = 0;
-                $job->show_trust_badge = false;
-            } else {
-                $job->is_confidential = false;
-                $job->is_verified = $employerVerified ? 1 : 0;
-                $job->show_trust_badge = $employerVerified || !empty($planFeatures['trust_badge']);
-            }
-        }
+        $jobs = $this->presentJobs($jobs);
 
         $featuredJobsCacheKey = 'homepage_featured_jobs_v2';
         $featured_jobs = $cache->get($featuredJobsCacheKey);
@@ -434,6 +380,77 @@ class Home extends BaseController
         return view('home/index', $data);
     }
 
+    /**
+     * Round 58: the ONE employer-presentation rule for job listings,
+     * extracted from home() so every listing surface (homepage, hubs,
+     * featured page) presents employers identically. When a posting is
+     * confidential (plan anonymous feature + job flagged anonymous, or
+     * the job's own anonymous flags), the employer identity is
+     * overwritten here at the data level, so no view can leak it.
+     * Jobs must carry employer_user_id, employer_is_verified and
+     * employer_verification_status aliases when available.
+     */
+    private function presentJobs(array $jobs): array
+    {
+        $employerUserIds = [];
+        foreach ($jobs as $job) {
+            if (!empty($job->employer_user_id)) {
+                $employerUserIds[] = $job->employer_user_id;
+            }
+        }
+
+        $activeSubsMap = [];
+        if (!empty($employerUserIds)) {
+            $subscriptionModel = model(UserSubscriptionModel::class);
+            $activeSubs = $subscriptionModel
+                ->select('user_subscriptions.user_id, plans.features')
+                ->join('plans', 'plans.id = user_subscriptions.plan_id', 'left')
+                ->where('user_subscriptions.is_active', 1)
+                ->whereIn('user_subscriptions.user_id', array_unique($employerUserIds))
+                ->findAll();
+
+            foreach ($activeSubs as $sub) {
+                $userId = is_array($sub) ? $sub['user_id'] : $sub->user_id;
+                $features = is_array($sub) ? $sub['features'] : $sub->features;
+                $activeSubsMap[$userId] = $features;
+            }
+        }
+
+        foreach ($jobs as &$job) {
+            $planFeatures = [];
+            $featuresJson = $activeSubsMap[$job->employer_user_id] ?? null;
+
+            if ($featuresJson && !empty($featuresJson)) {
+                $planFeatures = planFeatures(json_decode($featuresJson, true));
+            }
+
+            // Use the employer's explicit verification status, not a job-level flag.
+            // Some verification workflows update status without the legacy boolean.
+            $verificationStatus = strtolower(trim((string) ($job->employer_verification_status ?? '')));
+            $employerVerified = $verificationStatus === 'verified'
+                || (in_array($verificationStatus, ['', 'unverified'], true) && (int) ($job->employer_is_verified ?? 0) === 1);
+
+            $isConfidential = (!empty($planFeatures['anonymous']) && !empty($job->is_anonymous)) || !empty($job->anonymous) || !empty($job->is_anonymous);
+
+            if ($isConfidential) {
+                $job->anonymous = 1;
+                $job->is_anonymous = 1;
+                $job->is_confidential = true;
+                $job->employer_name = 'Confidential Employer';
+                $job->employer_tagline = null;
+                $job->company_logo  = base_url('images/favicon.png');
+                $job->is_verified = 0;
+                $job->show_trust_badge = false;
+            } else {
+                $job->is_confidential = false;
+                $job->is_verified = $employerVerified ? 1 : 0;
+                $job->show_trust_badge = $employerVerified || !empty($planFeatures['trust_badge']);
+            }
+        }
+
+        return $jobs;
+    }
+
     public function location_hub($slug)
     {
         $stateModel = model(StateModel::class);
@@ -497,8 +514,8 @@ class Home extends BaseController
         // --- 2. Fetch jobs for this state (latest 12) ---
         $db       = db_connect();
         $jobsQuery = $db->table('jobs')
-            ->select('jobs.*, employers.company_name AS employer_name, employers.tagline AS employer_tagline, employers.logo AS company_logo,
-                      industries.name AS industry_name, states.name AS state_name')
+            ->select('jobs.*, employers.company_name AS employer_name, employers.tagline AS employer_tagline, employers.logo AS company_logo, employers.user_id AS employer_user_id, employers.is_verified AS employer_is_verified, employers.verification_status AS employer_verification_status,
+                      industries.name AS industry_name, states.name AS state_name, states.name AS location')
             ->join('employers', 'employers.id = jobs.employer_id', 'left')
             ->join('industries', 'industries.id = jobs.industry_id', 'left')
             ->join('states', 'states.id = jobs.state_id', 'left')
@@ -519,6 +536,9 @@ class Home extends BaseController
             ->limit(12)
             ->get()
             ->getResultObject();
+
+        // Round 58: same employer presentation as the homepage (confidential masking).
+        $jobs = $this->presentJobs($jobs);
 
         $totalJobsQuery = $db->table('jobs')
             ->where('status', 'open')
@@ -615,8 +635,8 @@ class Home extends BaseController
         // Fetch latest 12 open jobs for this industry or category
         $db      = db_connect();
         $builder = $db->table('jobs')
-            ->select('jobs.*, employers.company_name AS employer_name, employers.tagline AS employer_tagline, employers.logo AS company_logo,
-                      states.name AS state_name')
+            ->select('jobs.*, employers.company_name AS employer_name, employers.tagline AS employer_tagline, employers.logo AS company_logo, employers.user_id AS employer_user_id, employers.is_verified AS employer_is_verified, employers.verification_status AS employer_verification_status,
+                      states.name AS state_name, states.name AS location')
             ->join('employers', 'employers.id = jobs.employer_id', 'left')
             ->join('states',    'states.id    = jobs.state_id',    'left');
 
@@ -638,6 +658,9 @@ class Home extends BaseController
             ->limit(12)
             ->get()
             ->getResultObject();
+
+        // Round 58: same employer presentation as the homepage (confidential masking).
+        $jobs = $this->presentJobs($jobs);
 
         $totalJobs = $db->table('jobs')
             ->where($isCategory ? 'category_id' : 'industry_id', $industry->id)
@@ -1342,7 +1365,7 @@ class Home extends BaseController
         $categoryId = $this->request->getGet('category');
 
         $query = $jobModel
-            ->select('jobs.*, employers.company_name, employers.tagline as employer_tagline, employers.logo as company_logo, 
+            ->select('jobs.*, employers.company_name as employer_name, employers.tagline as employer_tagline, employers.logo as company_logo, employers.user_id as employer_user_id, employers.is_verified as employer_is_verified, employers.verification_status as employer_verification_status,
                   states.name as state_name, industries.name as industry_name, 
                   job_categories.name as category_name')
             ->join('employers', 'employers.id = jobs.employer_id', 'left')
@@ -1358,7 +1381,8 @@ class Home extends BaseController
         if ($stateId) $query->where('jobs.state_id', $stateId);
         if ($categoryId) $query->where('jobs.category_id', $categoryId);
 
-        $featured_jobs = $query->orderBy('jobs.created_at', 'DESC')->paginate(20);
+        // Round 58: same employer presentation as the homepage (confidential masking).
+        $featured_jobs = $this->presentJobs($query->orderBy('jobs.created_at', 'DESC')->paginate(20));
         $pager = $jobModel->pager;
 
         return view('home/featured_jobs', [

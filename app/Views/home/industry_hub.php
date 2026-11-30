@@ -38,6 +38,7 @@ if (!empty($listItems)) {
 
 <?= $this->section('styles') ?>
 <link rel="stylesheet" href="<?= base_url('css/category-hub.css') ?>?v=<?= @filemtime(FCPATH . 'css/category-hub.css') ?: time() ?>">
+<link rel="stylesheet" href="<?= base_url('css/job-cards.css') ?>?v=<?= @filemtime(FCPATH . 'css/job-cards.css') ?: time() ?>">
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
@@ -133,65 +134,8 @@ if (!empty(trim($industry->description ?? ''))) {
 
       <?php if (!empty($jobs)): ?>
       <div class="jobs-grid" style="margin-top:24px">
-        <?php foreach ($jobs as $job): helper('public_job'); $job = public_job($job);
-          $anonymous = !empty($job->is_anonymous) || !empty($job->is_confidential) || !empty($job->anonymous);
-          $company = $anonymous ? 'Confidential Employer' : ($job->employer_name ?? 'Employer');
-          $logo = $anonymous ? '' : resolve_image_url($job->company_logo ?? '', 'company', $company);
-          $jobUrl = base_url('jobs/' . (($job->slug ?? '') ?: $job->id));
-          $saved = in_array((int) $job->id, $savedJobIds, true);
-          $salary = $job->min_salary ?? $job->salary ?? null;
-          $expLevel = !empty($job->experience_level) ? $job->experience_level : '';
-          $jobType = !empty($job->employment_type) ? $job->employment_type : (!empty($job->job_type) ? $job->job_type : 'Full-time');
-          $location = !empty($job->state_name) ? $job->state_name : 'Nigeria';
-        ?>
-        <article class="job-card <?= !empty($job->is_featured) ? 'job-card--featured' : '' ?>" aria-label="<?= esc($job->title) ?>">
-          <?php if (!empty($job->is_featured)): ?>
-            <span class="badge-featured"><svg aria-hidden="true"><use href="#i-star"/></svg> Featured</span>
-          <?php endif; ?>
-          <div class="job-card-top">
-            <div>
-              <h3 class="job-title" title="<?= esc($job->title) ?>"><a href="<?= esc($jobUrl) ?>"><?= esc($job->title) ?></a></h3>
-              <div class="job-company">
-                <span class="job-company-name"><?= esc($company) ?></span>
-                <?php if (!$anonymous && !empty($job->is_verified)): ?>
-                  <button type="button" class="verified-check" aria-label="Verified employer — tap for details">
-                    <svg aria-hidden="true"><use href="#i-verified-disc"/></svg>
-                    <span class="verified-tip" role="tooltip"><svg aria-hidden="true"><use href="#i-verified-disc"/></svg><strong>Verified employer</strong></span>
-                  </button>
-                <?php endif; ?>
-              </div>
-              <?php if (!$anonymous && !empty($job->employer_tagline)): ?><div class="job-tagline" style="margin-top:2px;color:var(--muted);font-size:.75rem;line-height:1.35;"><?= esc($job->employer_tagline) ?></div><?php endif; ?>
-            </div>
-            <div class="job-logo<?= $anonymous ? ' is-confidential' : '' ?>" aria-hidden="true">
-              <?php if ($anonymous): ?>
-                <svg aria-hidden="true" width="20" height="20" style="color:var(--muted);"><use href="#i-lock"/></svg>
-              <?php elseif ($logo): ?>
-                <img src="<?= esc($logo) ?>" alt="<?= esc($company) ?> logo" loading="lazy">
-              <?php else: ?>
-                <?= esc(strtoupper(mb_substr($company, 0, 2))) ?>
-              <?php endif; ?>
-            </div>
-          </div>
-          <div class="job-meta">
-            <span><svg aria-hidden="true"><use href="#i-pin"/></svg> <?= esc($location) ?></span>
-            <span><svg aria-hidden="true"><use href="#i-bag"/></svg> <?= esc(ucfirst($jobType)) ?></span>
-            <?php if (!empty($expLevel)): ?>
-              <span><svg aria-hidden="true"><use href="#i-chart"/></svg> <?= esc($expLevel) ?></span>
-            <?php endif; ?>
-          </div>
-          <div class="job-salary-row">
-            <span class="job-salary">
-              <?php if ($salary && is_numeric($salary)): ?>₦<?= number_format((float) $salary) ?><?php if (!empty($job->max_salary) && is_numeric($job->max_salary)): ?> – ₦<?= number_format((float) $job->max_salary) ?><?php endif; ?><?= !empty($job->salary_period) ? ' / ' . esc($job->salary_period) : '' ?>
-              <?php else: ?><?= esc($salary ?: 'Negotiable') ?><?php endif; ?>
-            </span>
-          </div>
-          <div class="job-actions">
-            <a href="<?= esc($jobUrl) ?>" class="btn btn-primary">Quick apply</a>
-            <button type="button" class="save-btn" data-job-id="<?= (int) $job->id ?>" aria-label="<?= $saved ? 'Job saved — click to remove' : 'Save job' ?>" data-saved="<?= $saved ? 'true' : 'false' ?>">
-              <svg aria-hidden="true"><use href="<?= $saved ? '#i-bookmark-fill' : '#i-bookmark' ?>"/></svg> <?= $saved ? 'Saved' : 'Save' ?>
-            </button>
-          </div>
-        </article>
+        <?php foreach ($jobs as $job): ?>
+        <?= view('home/partials/job_card', ['job' => $job, 'savedJobIds' => $savedJobIds ?? []]) ?>
         <?php endforeach; ?>
       </div>
       <?php else: ?>

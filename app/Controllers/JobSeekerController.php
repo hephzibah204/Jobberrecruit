@@ -1037,11 +1037,17 @@ class JobSeekerController extends BaseController
                 ->findAll();
         }
 
+        // Round 58: saved records whose job closed or was deleted are
+        // surfaced separately so the page can explain them instead of
+        // showing the nothing-saved state while the badge counted them.
+        $unavailableSaved = $savedJobModel->getUnavailableSavedJobs((int) $user->id);
+
         return view('candidate/saved_jobs', [
-            'title'     => 'Saved Jobs',
-            'user'      => $user,
-            'candidate' => $candidate,
-            'savedJobs' => $savedJobs,
+            'title'            => 'Saved Jobs',
+            'user'             => $user,
+            'candidate'        => $candidate,
+            'savedJobs'        => $savedJobs,
+            'unavailableSaved' => $unavailableSaved,
         ]);
     }
 

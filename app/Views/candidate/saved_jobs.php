@@ -75,14 +75,14 @@
         <div class="card-head">
             <span class="card-title"><svg aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#i-bookmark"/></svg> Saved Jobs</span>
         </div>
-        <?php if (empty($savedJobs)): ?>
+        <?php if (empty($savedJobs) && empty($unavailableSaved)): ?>
         <div class="empty">
             <span class="empty-ic"><svg aria-hidden="true" style="width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#i-bookmark"/></svg></span>
             <h3>No saved jobs yet</h3>
             <p>When you save a job, it will appear here so you can apply later.</p>
             <a href="<?= base_url('jobs') ?>" class="btn btn-primary btn-sm">Browse Jobs</a>
         </div>
-        <?php else: ?>
+        <?php elseif (!empty($savedJobs)): ?>
         <div class="tbl-wrap">
             <table class="tbl" id="saved-jobs-table" style="width:100%;">
                 <thead>
@@ -120,6 +120,34 @@
         </div>
         <?php endif; ?>
     </section>
+
+    <?php if (!empty($unavailableSaved)): ?>
+    <!-- Round 58: saved jobs that closed or were removed. They no longer
+         count toward the sidebar badge; the candidate can clear them here. -->
+    <section class="card" aria-label="Unavailable saved jobs" style="margin-top:16px;">
+        <div class="card-head">
+            <span class="card-title"><svg aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#i-x"/></svg> No longer available</span>
+        </div>
+        <p style="padding:12px 16px 0;color:var(--muted);font-size:.9rem;">These jobs you saved have closed or been removed, so they no longer appear in your saved list. You can remove them below.</p>
+        <div class="tbl-wrap">
+            <table class="tbl" style="width:100%;">
+                <tbody>
+                    <?php foreach ($unavailableSaved as $stale): ?>
+                        <tr>
+                            <td><b style="color:var(--muted);"><?= esc($stale->job_title ?: 'A job that has been removed') ?></b></td>
+                            <td style="font-size:.8rem;color:var(--muted);">Saved <?= date('d M Y', strtotime($stale->created_at)) ?></td>
+                            <td>
+                                <button type="button" class="btn btn-outline btn-sm unsave-job" data-job-id="<?= (int) $stale->job_id ?>">
+                                    <svg aria-hidden="true" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#i-trash"/></svg> Remove
+                                </button>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <?php endif; ?>
 
 </div>
 <?= $this->endSection() ?>

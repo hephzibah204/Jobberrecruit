@@ -47,7 +47,12 @@ class AdminUserController extends BaseController
             'MAX(job_seekers.full_name) as seeker_name',
             'MAX(employers.company_name) as employer_name',
             'MAX(auth_identities.secret) as identity_email',
-            'COALESCE(MAX(auth_groups_users.group), MAX(users.user_type), CASE WHEN MAX(employers.id) IS NOT NULL THEN "employer" WHEN MAX(job_seekers.id) IS NOT NULL THEN "job_seeker" ELSE "unknown" END) as role'
+            // Displayed role must agree with the list filters and the metric
+            // cards above, which both treat profile rows as the truth: an
+            // account with an employers row IS an employer, whatever stale
+            // group it was registered with. Admin groups win first so staff
+            // accounts keep their Admin badge. (Round 58)
+            'CASE WHEN MAX(auth_groups_users.group) IN ("admin", "superadmin") THEN MAX(auth_groups_users.group) WHEN MAX(users.user_type) IN ("admin", "superadmin") THEN MAX(users.user_type) WHEN MAX(employers.id) IS NOT NULL THEN "employer" WHEN MAX(job_seekers.id) IS NOT NULL THEN "job_seeker" ELSE COALESCE(MAX(auth_groups_users.group), MAX(users.user_type), "unknown") END as role'
         ])
         ->join('wallets', 'wallets.user_id = users.id', 'left')
         ->join('job_seekers', 'job_seekers.user_id = users.id', 'left')
@@ -67,19 +72,18 @@ class AdminUserController extends BaseController
         }
 
         if ($role) {
+            // Round 58: one source of truth for both the filter and the
+            // badge (the computed role column above): the profile rows.
+            // An account with an employers row is an Employer; a Candidate
+            // is an account with a job_seekers row and no employers row.
+            // The old OR-union over Shield group, user_type and profiles
+            // let the two lists overlap whenever those fields disagreed.
             if ($role === 'employer') {
-                $builder->groupStart()
-                        ->where('auth_groups_users.group', 'employer')
-                        ->orWhere('users.user_type', 'employer')
-                        ->orWhere('employers.id IS NOT NULL', null, false)
-                        ->groupEnd();
+                $builder->where('employers.id IS NOT NULL', null, false);
             } elseif ($role === 'job_seeker' || $role === 'candidate') {
                 $builder->groupStart()
-                        ->where('auth_groups_users.group', 'job_seeker')
-                        ->orWhere('auth_groups_users.group', 'candidate')
-                        ->orWhere('users.user_type', 'job_seeker')
-                        ->orWhere('users.user_type', 'candidate')
-                        ->orWhere('job_seekers.id IS NOT NULL', null, false)
+                        ->where('job_seekers.id IS NOT NULL', null, false)
+                        ->where('employers.id IS NULL', null, false)
                         ->groupEnd();
             } elseif ($role === 'admin') {
                 $builder->groupStart()
