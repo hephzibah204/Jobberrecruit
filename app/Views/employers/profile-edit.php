@@ -433,6 +433,35 @@
         </div>
       </details>
 
+      <!-- ══ 3b. MY OFFER LETTER TEMPLATE (Round 64) ══ -->
+      <details class="cv-card" aria-labelledby="h-offer">
+        <summary class="cv-card-header">
+          <h2 class="cv-card-title" id="h-offer">
+            <svg aria-hidden="true"><use href="#i-send"/></svg>
+            <span class="cv-card-title-text">My Offer Letter Template</span>
+          </h2>
+          <span class="cv-card-done incomplete">Optional</span>
+          <svg class="cv-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="cv-card-body">
+          <div class="cv-card-hint">Write your standard offer letter once, here. It pre-fills every new offer you create, ready to adjust before sending. Leave it empty to use the standard JobberRecruit draft.</div>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="offer-template">Your offer letter template</label>
+              <textarea id="offer-template" name="offer_letter_template" rows="14"
+                placeholder="Dear {candidate_name},&#10;&#10;We are delighted to offer you the position of {job_title} at {company_name}..."><?= esc($employer->offer_letter_template ?? '') ?></textarea>
+              <span style="font-size:.76rem;color:var(--muted);margin-top:4px;display:block">You can use these, filled in automatically for each offer: <strong>{candidate_name}</strong>, <strong>{job_title}</strong>, <strong>{company_name}</strong>, <strong>{salary}</strong>, <strong>{employment_type}</strong>. <strong>{start_date}</strong> and <strong>{probation_months}</strong> appear as blanks to complete on each offer.</span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="emp-btn emp-btn-primary" onclick="saveSection('offer', event)">
+              <svg aria-hidden="true"><use href="#i-check"/></svg> Save template
+            </button>
+            <span class="autosave-note"><svg aria-hidden="true"><use href="#i-clock"/></svg> Changes save automatically</span>
+          </div>
+        </div>
+      </details>
+
       <!-- ══ 4. VERIFICATION — VERIFIED EMPLOYER BADGE ══ -->
       <details class="cv-card" aria-labelledby="h-verify">
         <summary class="cv-card-header">
@@ -576,12 +605,13 @@ function updateCount(fieldId, countId, max) {
 }
 
 /* ── Section ordering, weights and tips ── */
-var SECTION_ORDER = ['identity','contact','about','verify','social'];
+var SECTION_ORDER = ['identity','contact','about','offer','verify','social'];
 var sectionWeights = <?= json_encode(\App\Services\EmployerProfileCompletion::WEIGHTS) ?>;
 var SECTION_TIPS = {
   identity: 'Add your logo & company name for +25% — shown on every listing',
   contact:  'Add contact details for +20% — candidates verify you are legitimate',
   about:    'Add a company description for +20% — candidates read this before applying',
+  offer:    'Save your offer letter template — it pre-fills every new offer you send',
   verify:   'Add RC number for +20% — unlocks the Verified Employer badge',
   social:   'Add social profiles for +15% — builds trust with senior candidates'
 };

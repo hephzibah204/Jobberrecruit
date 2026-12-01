@@ -4311,7 +4311,7 @@ class EmployerController extends BaseController
             'employment_type'  => $existing->employment_type ?? $job->job_type,
             'start_date'       => $existing->start_date ?? '',
             'probation_months' => $existing->probation_months ?? '',
-            'letter_body'      => $existing->letter_body ?? $this->defaultOfferLetterBody($employer, $candidateName, $job),
+            'letter_body'      => $existing->letter_body ?? $this->offerLetterPrefill($employer, $candidateName, $job),
         ];
 
         return view('employers/offer_form', [
@@ -4330,6 +4330,47 @@ class EmployerController extends BaseController
      * substituted. The employer edits the final text in the form; there is
      * no placeholder engine at send time.
      */
+    /**
+     * Round 64: the employer's own offer-letter template (Company Profile
+     * → "My Offer Letter Template") pre-fills a new offer. The tokens
+     * below are replaced from the candidate, the job and the company.
+     * {start_date} and {probation_months} are only chosen on the offer
+     * form itself, so in the pre-fill they become a visible blank for
+     * the employer to complete. Employers without a template get the
+     * platform default draft, exactly as before.
+     */
+    private function offerLetterPrefill($employer, string $candidateName, $job): string
+    {
+        $template = trim((string) ($employer->offer_letter_template ?? ''));
+        if ($template === '') {
+            return $this->defaultOfferLetterBody($employer, $candidateName, $job);
+        }
+
+        $salary = '';
+        if (!empty($job->salary)) {
+            $raw     = trim((string) $job->salary);
+            $numeric = str_replace([',', ' '], '', $raw);
+            if (is_numeric($numeric)) {
+                $salary = '₦' . number_format((float) $numeric);
+                if (!empty($job->salary_period)) {
+                    $salary .= ' per ' . strtolower(trim((string) $job->salary_period));
+                }
+            } else {
+                $salary = $raw;
+            }
+        }
+
+        return strtr($template, [
+            '{candidate_name}'   => $candidateName ?: 'Candidate',
+            '{job_title}'        => $job->title ?: 'the advertised role',
+            '{company_name}'     => $employer->company_name ?: 'Our Company',
+            '{salary}'           => $salary,
+            '{employment_type}'  => !empty($job->job_type) ? ucwords(str_replace('-', ' ', $job->job_type)) : 'Full-time',
+            '{start_date}'       => '________',
+            '{probation_months}' => '________',
+        ]);
+    }
+
     private function defaultOfferLetterBody($employer, string $candidateName, $job): string
     {
         $company = $employer->company_name ?: 'Our Company';
@@ -5008,6 +5049,7 @@ class EmployerController extends BaseController
                 'twitter'        => 'VARCHAR(255) NULL DEFAULT NULL',
                 'facebook'       => 'VARCHAR(255) NULL DEFAULT NULL',
                 'instagram'      => 'VARCHAR(255) NULL DEFAULT NULL',
+                'offer_letter_template' => 'TEXT NULL DEFAULT NULL',
             ];
 
             foreach ($columnDefs as $col => $sqlType) {
@@ -5086,6 +5128,10 @@ class EmployerController extends BaseController
                 $rules = [
                     'description' => 'permit_empty',
                 ];
+            } elseif ($section === 'offer') {
+                $rules = [
+                    'offer_letter_template' => 'permit_empty',
+                ];
             } elseif ($section === 'all' || empty($section)) {
                 $rules = [
                     'company_name'  => 'permit_empty|min_length[2]',
@@ -5109,6 +5155,7 @@ class EmployerController extends BaseController
                 'identity' => ['company_name', 'tagline', 'company_size', 'company_type', 'founded_year', 'remote_policy'],
                 'contact'  => ['state_id', 'contact_name', 'contact_email', 'contact_phone', 'whatsapp', 'company_address', 'website'],
                 'about'    => ['description', 'benefits', 'hiring_process'],
+                'offer'    => ['offer_letter_template'],
                 'verify'   => ['rc_number'],
                 'social'   => ['linkedin', 'twitter', 'facebook', 'instagram'],
             ];
@@ -5154,6 +5201,7 @@ class EmployerController extends BaseController
                 'description'     => trim((string) $this->request->getPost('description')) ?: null,
                 'benefits'        => !empty($benefits) ? json_encode($benefits) : null,
                 'hiring_process'  => trim((string) $this->request->getPost('hiring_process')) ?: null,
+                'offer_letter_template' => trim((string) $this->request->getPost('offer_letter_template')) ?: null,
                 'rc_number'       => trim((string) $this->request->getPost('rc_number')) ?: null,
                 'linkedin'        => trim((string) $this->request->getPost('linkedin')) ?: null,
                 'twitter'         => trim((string) $this->request->getPost('twitter')) ?: null,

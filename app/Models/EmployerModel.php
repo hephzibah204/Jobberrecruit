@@ -18,6 +18,7 @@ class EmployerModel extends Model
         'website',
         'state_id',
         'description',
+        'offer_letter_template',
         'contact_name',
         'contact_email',
         'contact_phone',
