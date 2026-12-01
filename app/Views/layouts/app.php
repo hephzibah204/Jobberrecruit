@@ -65,6 +65,7 @@ $walletUrl       = $isEmployer ? base_url('employer/wallet') : base_url('candida
 // Saved jobs count (candidate sidebar badge)
 $savedJobsCount = 0;
 $pendingAptitudeCount = 0;
+$pendingEngagementCount = 0;
 if (!$isEmployer && isset($user) && $user) {
     try {
         // Round 58: badge counts only displayable saved jobs (job exists
@@ -78,6 +79,17 @@ if (!$isEmployer && isset($user) && $user) {
             ->countPendingForCandidate((int) $user->id);
     } catch (\Throwable $e) {
         $pendingAptitudeCount = 0;
+    }
+    try {
+        // Round 62: offers awaiting a response + interviews awaiting a
+        // response, matched to this candidate the same way the Offers &
+        // Interviews page lists them.
+        $pendingEngagementCount = model(\App\Models\OfferLetterModel::class)
+                ->countPendingForCandidate((int) $user->id, (string) ($user->email ?? ''))
+            + model(\App\Models\InterviewModel::class)
+                ->countPendingForCandidate((int) $user->id, (string) ($user->email ?? ''));
+    } catch (\Throwable $e) {
+        $pendingEngagementCount = 0;
     }
 }
 
@@ -123,6 +135,7 @@ $dashboardTitles = [
     'candidate/resumes'                           => 'AI Resume Builder',
     'candidate/profile/edit'                      => 'Edit Profile',
     'candidate/applications'                      => 'My Applications',
+    'candidate/offers-interviews'                 => 'Offers & Interviews',
     'candidate/notifications'                     => 'Job Alerts',
     'candidate/saved-jobs'                        => 'Saved Jobs',
     'candidate/my-courses'                        => 'My Courses',
@@ -301,6 +314,11 @@ foreach ($dashboardTitles as $routePrefix => $routeTitle) {
         <a class="sb-link" href="<?= base_url('candidate/applications') ?>"
            <?= dashIsActiveStart('candidate/applications') ? 'aria-current="page"' : '' ?>>
           <svg aria-hidden="true"><use href="#i-doc"/></svg> My Applications
+        </a>
+        <a class="sb-link" href="<?= base_url('candidate/offers-interviews') ?>"
+           <?= dashIsActive('candidate/offers-interviews') ? 'aria-current="page"' : '' ?>>
+          <svg aria-hidden="true"><use href="#i-briefcase"/></svg> Offers &amp; Interviews
+          <?php if ($pendingEngagementCount > 0): ?><span class="sb-count"><?= $pendingEngagementCount ?></span><?php endif; ?>
         </a>
         <a class="sb-link" href="<?= base_url('candidate/saved-jobs') ?>"
            <?= dashIsActive('candidate/saved-jobs') ? 'aria-current="page"' : '' ?>>

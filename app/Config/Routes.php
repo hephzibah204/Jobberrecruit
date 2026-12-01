@@ -17,6 +17,7 @@ $routes->get('ping', function () {
 $routes->get('cron/run-all-automations', 'CronController::runAllAutomations');
 $routes->get('cron/process-queue', 'CronController::processQueue');
 $routes->get('cron/process-email-queue', 'CronController::processEmailQueue');
+$routes->get('cron/send-interview-reminders', 'CronController::sendInterviewReminders');
 $routes->get('cron/send-job-alerts', 'CronController::sendJobAlerts');
 $routes->get('cron/send-weekly-digest', 'CronController::sendWeeklyDigest');
 $routes->get('cron/populate-slugs', 'CronController::populateSlugs');
@@ -392,6 +393,11 @@ $routes->group('candidate', ['filter' => 'auth'], function ($routes) {
     $routes->get('applications', 'JobSeekerController::applications');
     $routes->get('applications/view/(:num)', 'JobSeekerController::viewApplication/$1');
     $routes->post('applications/withdraw/(:num)', 'JobSeekerController::withdrawApplication/$1');
+
+    // Offers & Interviews (Round 62)
+    $routes->get('offers-interviews', 'CandidateOffersController::index');
+    $routes->post('offers/respond/(:num)', 'CandidateOffersController::respondOffer/$1');
+    $routes->post('interviews/respond/(:num)', 'CandidateOffersController::respondInterview/$1');
 
     $routes->get('notifications', 'JobSeekerController::notifications');
     $routes->get('saved-jobs', 'JobSeekerController::savedJobs');
