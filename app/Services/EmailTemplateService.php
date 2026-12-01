@@ -1219,6 +1219,131 @@ class EmailTemplateService
                 ],
             ],
 
+            'offer_response_notification' => [
+                'name'     => 'Offer Response Notification (to Employer)',
+                'category' => 'Recruitment',
+                'subject'  => 'Offer {response}: {candidate_name} — {job_title}',
+                'greeting_type' => 'first_name',
+                'body_html' => self::wrapHtml(
+                    'Offer Response',
+                    'Candidate Response',
+                    '<p style="font-size: 16px; margin-top: 0;">{greeting}</p>
+                    <p><strong>{candidate_name}</strong> has responded to the offer of employment for the position of <strong>{job_title}</strong> at {company_name}.</p>
+                    <p><strong>Response:</strong> {response}</p>
+                    <p>You can review the offer and its current status on your dashboard.</p>',
+                    'View Offers',
+                    '{dashboardUrl}'
+                ),
+                'body_text' => "{greeting}\n\n{candidate_name} has responded to the offer of employment for the position of {job_title} at {company_name}.\n\nResponse: {response}\n\nReview it here: {dashboardUrl}",
+                'available_variables' => [
+                    '{first_name}'     => 'Employer contact first name',
+                    '{full_name}'      => 'Employer contact full name',
+                    '{candidate_name}' => 'Candidate\'s full name',
+                    '{job_title}'      => 'Offered job title',
+                    '{company_name}'   => 'Employer company name',
+                    '{response}'       => 'Candidate response (Accepted or Declined)',
+                    '{dashboardUrl}'   => 'Employer offers page URL',
+                    '{site_name}'      => 'Website name (JobberRecruit)',
+                ],
+            ],
+
+            'interview_response_notification' => [
+                'name'     => 'Interview Response Notification (to Employer)',
+                'category' => 'Recruitment',
+                'subject'  => 'Interview {response}: {candidate_name} — {job_title}',
+                'greeting_type' => 'first_name',
+                'body_html' => self::wrapHtml(
+                    'Interview Response',
+                    'Candidate Response',
+                    '<p style="font-size: 16px; margin-top: 0;">{greeting}</p>
+                    <p><strong>{candidate_name}</strong> has responded to the interview invitation for the position of <strong>{job_title}</strong> at {company_name}.</p>
+                    <p><strong>Response:</strong> {response}<br><strong>Date:</strong> {interview_date}<br><strong>Time:</strong> {interview_time}<br><strong>Duration:</strong> {interview_duration}<br><strong>Mode:</strong> {interview_mode}</p>
+                    <p>You can review the interview and its current status on your dashboard.</p>',
+                    'View Interviews',
+                    '{dashboardUrl}'
+                ),
+                'body_text' => "{greeting}\n\n{candidate_name} has responded to the interview invitation for the position of {job_title} at {company_name}.\n\nResponse: {response}\nDate: {interview_date}\nTime: {interview_time}\nDuration: {interview_duration}\nMode: {interview_mode}\n\nReview it here: {dashboardUrl}",
+                'available_variables' => [
+                    '{first_name}'         => 'Employer contact first name',
+                    '{full_name}'          => 'Employer contact full name',
+                    '{candidate_name}'     => 'Candidate\'s full name',
+                    '{job_title}'          => 'Interview job title',
+                    '{company_name}'       => 'Employer company name',
+                    '{response}'           => 'Candidate response (Confirmed or Declined)',
+                    '{interview_date}'     => 'Interview date (e.g. Monday, 05 January 2027)',
+                    '{interview_time}'     => 'Interview time (e.g. 10:00 AM)',
+                    '{interview_duration}' => 'Interview duration (e.g. 1 hour)',
+                    '{interview_mode}'     => 'Interview mode (In Person, Phone Call or Video Call)',
+                    '{dashboardUrl}'       => 'Employer interviews page URL',
+                    '{site_name}'          => 'Website name (JobberRecruit)',
+                ],
+            ],
+
+            'interview_reminder' => [
+                'name'     => 'Interview Reminder (24 Hours Before)',
+                'category' => 'Recruitment',
+                'subject'  => 'Reminder: Interview Tomorrow — {job_title} at {company_name}',
+                'greeting_type' => 'first_name',
+                'body_html' => self::wrapHtml(
+                    'Interview Reminder',
+                    'Your Interview Is Tomorrow',
+                    '<p style="font-size: 16px; margin-top: 0;">{greeting}</p>
+                    <p>This is a friendly reminder about your interview with <strong>{company_name}</strong> for the position of <strong>{job_title}</strong>, scheduled for tomorrow.</p>
+                    <p><strong>Date:</strong> {interview_date}<br><strong>Time:</strong> {interview_time}<br><strong>Duration:</strong> {interview_duration}<br><strong>Mode:</strong> {interview_mode}<br><strong>Venue / Meeting Link:</strong> {interview_location}</p>
+                    <p>Open your interview page for the full details. We wish you the very best.</p>
+                    <p style="color: #64748B; font-size: 13px; margin-top: 25px;">If the button does not work, copy and paste this link into your browser:<br><a href="{interviewUrl}" style="color: #0D609E; word-break: break-all;">{interviewUrl}</a></p>',
+                    'View Interview Details',
+                    '{interviewUrl}'
+                ),
+                'body_text' => "{greeting}\n\nThis is a reminder about your interview with {company_name} for the position of {job_title}, scheduled for tomorrow.\n\nDate: {interview_date}\nTime: {interview_time}\nDuration: {interview_duration}\nMode: {interview_mode}\nVenue / Meeting Link: {interview_location}\n\nFull details: {interviewUrl}\n\nBest regards,\n{company_name}",
+                'available_variables' => [
+                    '{first_name}'         => 'Candidate\'s first name',
+                    '{full_name}'          => 'Candidate\'s full name',
+                    '{candidate_name}'     => 'Candidate\'s full name',
+                    '{job_title}'          => 'Interview job title',
+                    '{company_name}'       => 'Employer company name',
+                    '{interview_date}'     => 'Interview date (e.g. Monday, 05 January 2027)',
+                    '{interview_time}'     => 'Interview time (e.g. 10:00 AM)',
+                    '{interview_duration}' => 'Interview duration (e.g. 1 hour)',
+                    '{interview_mode}'     => 'Interview mode (In Person, Phone Call or Video Call)',
+                    '{interview_location}' => 'Interview venue or meeting link',
+                    '{interviewUrl}'       => 'Secure interview view URL',
+                    '{site_name}'          => 'Website name (JobberRecruit)',
+                ],
+            ],
+
+            'interview_cancellation' => [
+                'name'     => 'Interview Cancellation (to Candidate)',
+                'category' => 'Recruitment',
+                'subject'  => 'Interview Cancelled: {job_title} at {company_name}',
+                'greeting_type' => 'first_name',
+                'body_html' => self::wrapHtml(
+                    'Interview Cancelled',
+                    'Interview Update',
+                    '<p style="font-size: 16px; margin-top: 0;">{greeting}</p>
+                    <p>We are sorry to let you know that <strong>{company_name}</strong> has cancelled the interview below for the position of <strong>{job_title}</strong>.</p>
+                    <p><strong>Date:</strong> {interview_date}<br><strong>Time:</strong> {interview_time}<br><strong>Duration:</strong> {interview_duration}<br><strong>Mode:</strong> {interview_mode}</p>
+                    <p>You do not need to take any action. If the employer wishes to reschedule, they will contact you with a new invitation.</p>
+                    <p style="color: #64748B; font-size: 13px; margin-top: 25px;">If the button does not work, copy and paste this link into your browser:<br><a href="{interviewUrl}" style="color: #0D609E; word-break: break-all;">{interviewUrl}</a></p>',
+                    'View Interview Page',
+                    '{interviewUrl}'
+                ),
+                'body_text' => "{greeting}\n\nWe are sorry to let you know that {company_name} has cancelled your interview for the position of {job_title}.\n\nDate: {interview_date}\nTime: {interview_time}\nDuration: {interview_duration}\nMode: {interview_mode}\n\nYou do not need to take any action. If the employer wishes to reschedule, they will contact you with a new invitation.\n\nInterview page: {interviewUrl}",
+                'available_variables' => [
+                    '{first_name}'         => 'Candidate\'s first name',
+                    '{full_name}'          => 'Candidate\'s full name',
+                    '{candidate_name}'     => 'Candidate\'s full name',
+                    '{job_title}'          => 'Interview job title',
+                    '{company_name}'       => 'Employer company name',
+                    '{interview_date}'     => 'Interview date (e.g. Monday, 05 January 2027)',
+                    '{interview_time}'     => 'Interview time (e.g. 10:00 AM)',
+                    '{interview_duration}' => 'Interview duration (e.g. 1 hour)',
+                    '{interview_mode}'     => 'Interview mode (In Person, Phone Call or Video Call)',
+                    '{interviewUrl}'       => 'Secure interview view URL',
+                    '{site_name}'          => 'Website name (JobberRecruit)',
+                ],
+            ],
+
             // ==========================================
             // 4. LEARNING & WEBINARS
             // ==========================================

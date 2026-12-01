@@ -60,6 +60,38 @@ class OfferController extends BaseController
             'responded_at' => date('Y-m-d H:i:s'),
         ]);
 
+        // Notify the employer of the response (Round 61). Best-effort:
+        // a mail failure must never undo or obscure the recorded answer.
+        try {
+            $employer = model(EmployerModel::class)->find($offer->employer_id);
+            $to = $employer->contact_email ?? null;
+            if (!filter_var($to, FILTER_VALIDATE_EMAIL) && !empty($employer->user_id)) {
+                $account = model(\App\Models\UserModel::class)->find($employer->user_id);
+                $to = $account->email ?? null;
+            }
+            if ($employer && filter_var($to, FILTER_VALIDATE_EMAIL)) {
+                $contactName = $employer->contact_name ?: $employer->company_name;
+                (new \App\Services\EmailTemplateService())->send(
+                    'offer_response_notification',
+                    $to,
+                    [
+                        'user_name'      => $contactName,
+                        'name'           => $contactName,
+                        'first_name'     => explode(' ', $contactName)[0] ?? $contactName,
+                        'full_name'      => $contactName,
+                        'candidate_name' => $offer->candidate_name,
+                        'job_title'      => $offer->job_title,
+                        'company_name'   => $employer->company_name,
+                        'companyName'    => $employer->company_name,
+                        'response'       => $decision === 'accept' ? 'Accepted' : 'Declined',
+                        'dashboardUrl'   => base_url('employer/offers'),
+                    ]
+                );
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Offer response notification failed for offer ' . $offer->id . ': ' . $e->getMessage());
+        }
+
         $message = $decision === 'accept'
             ? 'Thank you — you have accepted this offer. The employer can see your response on their dashboard and will contact you with the next steps.'
             : 'You have declined this offer. Thank you for letting the employer know.';

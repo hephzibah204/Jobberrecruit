@@ -66,6 +66,47 @@ class InterviewController extends BaseController
             'responded_at' => date('Y-m-d H:i:s'),
         ]);
 
+        // Notify the employer of the response (Round 61). Best-effort:
+        // a mail failure must never undo or obscure the recorded answer.
+        try {
+            $employer = model(EmployerModel::class)->find($interview->employer_id);
+            $to = $employer->contact_email ?? null;
+            if (!filter_var($to, FILTER_VALIDATE_EMAIL) && !empty($employer->user_id)) {
+                $account = model(\App\Models\UserModel::class)->find($employer->user_id);
+                $to = $account->email ?? null;
+            }
+            if ($employer && filter_var($to, FILTER_VALIDATE_EMAIL)) {
+                $contactName = $employer->contact_name ?: $employer->company_name;
+                $ts = strtotime($interview->scheduled_at);
+                $duration = (int) $interview->duration_minutes;
+                $modeLabels = ['in_person' => 'In Person', 'phone' => 'Phone Call', 'video' => 'Video Call'];
+                (new \App\Services\EmailTemplateService())->send(
+                    'interview_response_notification',
+                    $to,
+                    [
+                        'user_name'          => $contactName,
+                        'name'               => $contactName,
+                        'first_name'         => explode(' ', $contactName)[0] ?? $contactName,
+                        'full_name'          => $contactName,
+                        'candidate_name'     => $interview->candidate_name,
+                        'job_title'          => $interview->job_title,
+                        'company_name'       => $employer->company_name,
+                        'companyName'        => $employer->company_name,
+                        'response'           => $decision === 'confirm' ? 'Confirmed' : 'Declined',
+                        'interview_date'     => $ts ? date('l, d F Y', $ts) : '',
+                        'interview_time'     => $ts ? date('g:i A', $ts) : '',
+                        'interview_duration' => $duration >= 60 && $duration % 60 === 0
+                            ? ($duration / 60) . ' hour' . ($duration === 60 ? '' : 's')
+                            : $duration . ' minutes',
+                        'interview_mode'     => $modeLabels[$interview->mode] ?? 'In Person',
+                        'dashboardUrl'       => base_url('employer/interviews'),
+                    ]
+                );
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Interview response notification failed for interview ' . $interview->id . ': ' . $e->getMessage());
+        }
+
         $message = $decision === 'confirm'
             ? 'Thank you — your attendance is confirmed. The employer can see your response on their dashboard. We look forward to speaking with you.'
             : 'You have declined this interview invitation. Thank you for letting the employer know.';

@@ -4812,8 +4812,8 @@ class EmployerController extends BaseController
 
     /**
      * Interview Scheduling — cancel an interview from the dashboard.
-     * Dashboard-only in this version: no cancellation email is sent; the
-     * candidate's invitation page shows the interview as cancelled.
+     * Since Round 61 the candidate also receives a cancellation email;
+     * their invitation page shows the interview as cancelled.
      */
     public function cancelInterview($id)
     {
@@ -4840,6 +4840,40 @@ class EmployerController extends BaseController
         }
 
         $interviewModel->update($interview->id, ['status' => 'cancelled']);
+
+        // Notify the candidate (Round 61). Best-effort: a mail failure
+        // must never block the cancellation itself.
+        try {
+            if (filter_var($interview->candidate_email, FILTER_VALIDATE_EMAIL)) {
+                $ts = strtotime($interview->scheduled_at);
+                $duration = (int) $interview->duration_minutes;
+                $modeLabels = ['in_person' => 'In Person', 'phone' => 'Phone Call', 'video' => 'Video Call'];
+                $firstName = explode(' ', $interview->candidate_name)[0] ?? $interview->candidate_name;
+                (new \App\Services\EmailTemplateService())->send(
+                    'interview_cancellation',
+                    $interview->candidate_email,
+                    [
+                        'user_name'          => $interview->candidate_name,
+                        'name'               => $interview->candidate_name,
+                        'first_name'         => $firstName,
+                        'full_name'          => $interview->candidate_name,
+                        'candidate_name'     => $interview->candidate_name,
+                        'job_title'          => $interview->job_title,
+                        'company_name'       => $employer->company_name,
+                        'companyName'        => $employer->company_name,
+                        'interview_date'     => $ts ? date('l, d F Y', $ts) : '',
+                        'interview_time'     => $ts ? date('g:i A', $ts) : '',
+                        'interview_duration' => $duration >= 60 && $duration % 60 === 0
+                            ? ($duration / 60) . ' hour' . ($duration === 60 ? '' : 's')
+                            : $duration . ' minutes',
+                        'interview_mode'     => $modeLabels[$interview->mode] ?? 'In Person',
+                        'interviewUrl'       => base_url('interview/view/' . $interview->view_token),
+                    ]
+                );
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Interview cancellation email failed for interview ' . $interview->id . ': ' . $e->getMessage());
+        }
 
         return redirect()->to('employer/interviews')->with('success', 'Interview with ' . $interview->candidate_name . ' cancelled.');
     }

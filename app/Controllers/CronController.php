@@ -14,6 +14,26 @@ class CronController extends BaseController
         return !empty($token) && hash_equals(trim((string)$expectedToken), trim((string)$token));
     }
 
+    /**
+     * Standalone interview reminder endpoint (Round 61):
+     * /cron/send-interview-reminders?token=<redacted>
+     * Sends the 24-hours-before reminder for scheduled/confirmed
+     * interviews. Also runs as part of runAllAutomations().
+     */
+    public function sendInterviewReminders()
+    {
+        if (!$this->validateCronToken()) {
+            return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized cron request.']);
+        }
+
+        try {
+            $sent = (new \App\Services\InterviewReminderService())->run();
+            return $this->response->setJSON(['status' => 'success', 'interview_reminders_sent' => $sent]);
+        } catch (\Throwable $e) {
+            return $this->response->setStatusCode(500)->setJSON(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+    }
+
     public function processQueue()
     {
         if (!$this->validateCronToken()) {
@@ -107,7 +127,15 @@ class CronController extends BaseController
             $results['webinar_reminders_error'] = $e->getMessage();
         }
 
-        // 3. Run Subscription Expiry Reminders
+        // 3. Run Interview Reminders (24h before, Round 61)
+        try {
+            $iSent = (new \App\Services\InterviewReminderService())->run();
+            $results['interview_reminders_sent'] = $iSent;
+        } catch (\Throwable $e) {
+            $results['interview_reminders_error'] = $e->getMessage();
+        }
+
+        // 4. Run Subscription Expiry Reminders
         try {
             $subModel   = new \App\Models\UserSubscriptionModel();
             $planModel  = new \App\Models\PlanModel();
@@ -150,7 +178,7 @@ class CronController extends BaseController
             $results['subscription_reminders_error'] = $e->getMessage();
         }
 
-        // 4. Run Scheduled Job Alert Matches
+        // 5. Run Scheduled Job Alert Matches
         try {
             $jobAlertService = new \App\Services\JobAlertService();
             $alertsDailySent = $jobAlertService->processAlerts('daily');
@@ -163,7 +191,7 @@ class CronController extends BaseController
             $results['job_alerts_error'] = $e->getMessage();
         }
 
-        // 5. Run Weekly Premium Job Digest (Runs on Saturdays or Mondays)
+        // 6. Run Weekly Premium Job Digest (Runs on Saturdays or Mondays)
         try {
             $dayOfWeek = (int) date('N'); // 1 = Mon, 6 = Sat
             if ($dayOfWeek === 6 || $dayOfWeek === 1 || $this->request->getGet('force_digest')) {
