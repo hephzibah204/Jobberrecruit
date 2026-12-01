@@ -549,6 +549,7 @@ h1, h2, h3, .card-title, .auth-title { text-wrap: balance; overflow-wrap: break-
 
 
         <form id="socialForm" action="<?= base_url('/auth/social/finalize') ?>" method="POST" novalidate>
+            <?= csrf_field() ?>
 
 
 
