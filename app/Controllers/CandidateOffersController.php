@@ -63,6 +63,34 @@ class CandidateOffersController extends BaseController
      * OfferController::respond() (same status change, same timestamp,
      * same Round 61 employer notification).
      */
+    /**
+     * Round 63: download one of the candidate's offers as a PDF.
+     * Ownership-checked exactly like the respond actions; the PDF comes
+     * from the shared OfferLetterPdfService — identical to the email
+     * attachment and the private-link download.
+     */
+    public function downloadOfferPdf($id)
+    {
+        $user       = $this->auth->user();
+        $offerModel = model(OfferLetterModel::class);
+        $offer      = $offerModel->find((int) $id);
+
+        if (!$offer || $offer->status === 'draft'
+            || !$offerModel->belongsToCandidate($offer, (int) $user->id, (string) ($user->email ?? ''))) {
+            return redirect()->to('candidate/offers-interviews')->with('error', 'That offer letter could not be found.');
+        }
+
+        $employer = model(EmployerModel::class)->find($offer->employer_id);
+        $pdfPath  = \App\Services\OfferLetterPdfService::generate($offer, $employer);
+
+        if (!$pdfPath) {
+            return redirect()->to('candidate/offers-interviews')->with('error', 'The PDF could not be generated just now. Please try again shortly.');
+        }
+
+        return $this->response->download($pdfPath, null)
+            ->setFileName(\App\Services\OfferLetterPdfService::fileName($offer));
+    }
+
     public function respondOffer($id)
     {
         $user = $this->auth->user();

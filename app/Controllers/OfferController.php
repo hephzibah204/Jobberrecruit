@@ -35,6 +35,31 @@ class OfferController extends BaseController
     }
 
     /**
+     * Round 63: download this offer as a PDF from the private link.
+     * Same token credential as the page itself; the PDF comes from the
+     * shared OfferLetterPdfService, identical to the email attachment
+     * and the dashboard download.
+     */
+    public function pdf($token)
+    {
+        $offer = model(OfferLetterModel::class)->where('view_token', $token)->first();
+
+        if (!$offer || $offer->status === 'draft') {
+            throw PageNotFoundException::forPageNotFound('This offer link is invalid or has expired.');
+        }
+
+        $employer = model(EmployerModel::class)->find($offer->employer_id);
+        $pdfPath  = \App\Services\OfferLetterPdfService::generate($offer, $employer);
+
+        if (!$pdfPath) {
+            return redirect()->to('offer/view/' . $token)->with('error', 'The PDF could not be generated just now. Please try again shortly.');
+        }
+
+        return $this->response->download($pdfPath, null)
+            ->setFileName(\App\Services\OfferLetterPdfService::fileName($offer));
+    }
+
+    /**
      * Record the candidate's response. One response only: once the status
      * leaves 'sent', the recorded answer stands and the form disappears.
      */

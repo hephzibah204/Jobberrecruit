@@ -13,6 +13,7 @@ $paragraphs  = preg_split('/\n{2,}/', trim((string) $offer->letter_body)) ?: [];
 <style>
   body { font-family: DejaVu Sans, sans-serif; color: #15233a; font-size: 12.5px; line-height: 1.65; margin: 48px 56px; }
   .letterhead { text-align: center; border-bottom: 3px solid #0A2F57; padding-bottom: 14px; margin-bottom: 8px; }
+  .letterhead img.logo { max-height: 64px; max-width: 260px; margin-bottom: 8px; }
   .letterhead .company { font-size: 22px; font-weight: bold; color: #0A2F57; letter-spacing: .3px; }
   .letterhead .sub { font-size: 10.5px; color: #5b6577; text-transform: uppercase; letter-spacing: 2px; margin-top: 2px; }
   .date { text-align: right; color: #5b6577; margin: 14px 0 20px; }
@@ -25,6 +26,9 @@ $paragraphs  = preg_split('/\n{2,}/', trim((string) $offer->letter_body)) ?: [];
 </head>
 <body>
   <div class="letterhead">
+    <?php if (!empty($logoDataUri)): ?>
+      <img class="logo" src="<?= $logoDataUri ?>" alt="<?= esc($companyName) ?> logo">
+    <?php endif; ?>
     <div class="company"><?= esc($companyName) ?></div>
     <div class="sub">Offer of Employment</div>
   </div>

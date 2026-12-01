@@ -89,6 +89,10 @@ $paragraphs = preg_split('/\n{2,}/', trim((string) $offer->letter_body)) ?: [];
         <?php endforeach; ?>
       </div>
 
+      <div style="text-align:center;margin-top:22px;">
+        <a class="btn" style="background:#0A2F57;color:#ffffff;text-decoration:none;" href="<?= site_url('offer/pdf/' . $offer->view_token) ?>">Download Offer Letter (PDF)</a>
+      </div>
+
       <?php if ($offer->status === 'sent'): ?>
         <div class="respond">
           <p>Please respond to this offer below. Your answer is final and will be shown to the employer.</p>

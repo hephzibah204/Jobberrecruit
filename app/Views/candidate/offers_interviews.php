@@ -90,6 +90,9 @@
                     </div>
                 </details>
                 <?php endif; ?>
+                <div style="margin-top:12px;">
+                    <a class="btn btn-outline btn-sm" href="<?= base_url('candidate/offers/pdf/' . $offer->id) ?>">Download Offer Letter (PDF)</a>
+                </div>
                 <?php if ($offer->status === 'sent'): ?>
                 <form method="post" action="<?= base_url('candidate/offers/respond/' . $offer->id) ?>" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
                     <?= csrf_field() ?>

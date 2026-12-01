@@ -74,7 +74,7 @@ class EmailTemplateService
     /**
      * Send email using a templated key
      */
-    public function send(string $templateKey, string $to, array $data = [], ?string $replyTo = null): bool
+    public function send(string $templateKey, string $to, array $data = [], ?string $replyTo = null, array $attachments = []): bool
     {
         $rendered = $this->render($templateKey, $data);
 
@@ -91,6 +91,15 @@ class EmailTemplateService
             $this->email->setAltMessage($rendered['text']);
         }
         $this->email->setMailType('html');
+
+        // Optional file attachments (Round 63: the offer-letter PDF on the
+        // candidate's Offer of Employment email). Missing files are skipped
+        // silently — an attachment problem must never block the email.
+        foreach ($attachments as $attachment) {
+            if (is_string($attachment) && is_file($attachment)) {
+                $this->email->attach($attachment);
+            }
+        }
 
         if ($replyTo) {
             $this->email->setReplyTo($replyTo);

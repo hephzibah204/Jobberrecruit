@@ -93,6 +93,7 @@ $routes->get('verify/(:segment)', 'ElearningController::verifyCertificateByCode/
 $routes->get('certificates/verify', 'ElearningController::verifyCertificateForm');
 // Public offer-letter page (token is the credential; candidates may be guests)
 $routes->get('offer/view/(:segment)', 'OfferController::view/$1');
+$routes->get('offer/pdf/(:segment)', 'OfferController::pdf/$1');
 $routes->post('offer/respond/(:segment)', 'OfferController::respond/$1');
 // Public interview page (token is the credential; candidates may be guests)
 $routes->get('interview/view/(:segment)', 'InterviewController::view/$1');
@@ -396,6 +397,7 @@ $routes->group('candidate', ['filter' => 'auth'], function ($routes) {
 
     // Offers & Interviews (Round 62)
     $routes->get('offers-interviews', 'CandidateOffersController::index');
+    $routes->get('offers/pdf/(:num)', 'CandidateOffersController::downloadOfferPdf/$1');
     $routes->post('offers/respond/(:num)', 'CandidateOffersController::respondOffer/$1');
     $routes->post('interviews/respond/(:num)', 'CandidateOffersController::respondInterview/$1');
 
