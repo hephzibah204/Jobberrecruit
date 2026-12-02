@@ -1519,7 +1519,7 @@ main, .section, .jobs-layout, .container,
 </svg>
 <main id="main-content">
 
-<?php if (!empty($_GET['admin_preview']) || (function_exists('session') && (session()->get('admin_logged_in') || session()->get('user_role') === 'admin'))): ?>
+<?php if (!empty($isAdminPreview)): ?>
   <div style="background: #0f172a; color: #fff; padding: 12px 20px; position: sticky; top: 0; z-index: 99999; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-family: system-ui, -apple-system, sans-serif;">
     <div style="max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
       <div style="display: flex; align-items: center; gap: 10px;">

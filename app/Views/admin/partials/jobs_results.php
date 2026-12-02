@@ -27,7 +27,7 @@
                         <td>#<?= $job->id ?></td>
                         <td>
                             <div class="fw-semibold">
-                                <a href="<?= base_url('jobs/' . (!empty($job->slug) ? $job->slug : $job->id)) ?>" target="_blank" class="text-dark text-decoration-none hover-primary" title="View Job Post (Candidate View)">
+                                <a href="<?= base_url('admin/jobs/preview/' . $job->id) ?>" target="_blank" class="text-dark text-decoration-none hover-primary" title="View Job Post (Candidate View)">
                                     <?= esc($job->title) ?>
                                     <i class="ti ti-external-link text-primary fs-12 ms-1"></i>
                                 </a>
@@ -73,7 +73,7 @@
                         </td>
                         <td class="text-center">
                             <div class="btn-group">
-                                <a href="<?= base_url('jobs/' . (!empty($job->slug) ? $job->slug : $job->id)) ?>" target="_blank"
+                                <a href="<?= base_url('admin/jobs/preview/' . $job->id) ?>" target="_blank"
                                     class="btn btn-sm btn-primary" title="View Job Post (Candidate Page)">
                                     <i class="ti ti-external-link me-1"></i>View Job
                                 </a>

@@ -17,7 +17,7 @@
             </div>
 
             <div class="btn-list">
-                <a href="<?= base_url('jobs/' . (!empty($job->slug) ? $job->slug : $job->id)) ?>" target="_blank" class="btn btn-primary btn-sm" title="View Candidate-Facing Job Page">
+                <a href="<?= base_url('admin/jobs/preview/' . $job->id) ?>" target="_blank" class="btn btn-primary btn-sm" title="View Candidate-Facing Job Page">
                     <i class="ti ti-external-link me-1"></i> View Candidate Job Page
                 </a>
 
@@ -46,7 +46,7 @@
         <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
                 <h4 class="fw-semibold mb-1">
-                    <a href="<?= base_url('jobs/' . (!empty($job->slug) ? $job->slug : $job->id)) ?>" target="_blank" class="text-dark text-decoration-none hover-primary" title="View Job Post on Candidate Site">
+                    <a href="<?= base_url('admin/jobs/preview/' . $job->id) ?>" target="_blank" class="text-dark text-decoration-none hover-primary" title="View Job Post on Candidate Site">
                         <?= esc($job->title) ?>
                         <i class="ti ti-external-link text-primary fs-14 ms-1"></i>
                     </a>
@@ -83,7 +83,7 @@
                     <?= ucfirst($job->status) ?>
                 </span>
 
-                <a href="<?= base_url('jobs/' . (!empty($job->slug) ? $job->slug : $job->id)) ?>" target="_blank" class="btn btn-primary ms-2" title="View Candidate-Facing Job Page">
+                <a href="<?= base_url('admin/jobs/preview/' . $job->id) ?>" target="_blank" class="btn btn-primary ms-2" title="View Candidate-Facing Job Page">
                     <i class="ti ti-external-link me-1"></i>View Live Job Post
                 </a>
 

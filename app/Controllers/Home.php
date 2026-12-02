@@ -1197,7 +1197,28 @@ class Home extends BaseController
             }
         }
 
-        if (!$job || strtolower((string) $job->admin_status) !== 'approved' || strtolower((string) $job->status) === 'draft') {
+        // Round 67: preview access to jobs that are not publicly visible.
+        // An admin may preview any job via the admin preview link
+        // (?admin_preview=1); an employer may preview only their OWN job
+        // via ?employer_preview=1. The query flag alone never authorises
+        // anything — the signed-in account is what counts, so a pending
+        // job stays invisible to the public and to other employers.
+        $isAdminPreview = false;
+        $canPreview     = false;
+        if ($job && $this->auth->loggedIn()
+            && ($this->request->getGet('admin_preview') || $this->request->getGet('employer_preview'))) {
+            $viewer = $this->auth->user();
+            if ($viewer && $this->request->getGet('admin_preview')
+                && ($viewer->user_type ?? null) === 'admin') {
+                $canPreview     = true;
+                $isAdminPreview = true;
+            } elseif ($viewer && $this->request->getGet('employer_preview')) {
+                $ownEmployer = model(EmployerModel::class)->where('user_id', $viewer->id)->first();
+                $canPreview  = $ownEmployer && (int) $ownEmployer->id === (int) $job->employer_id;
+            }
+        }
+
+        if (!$job || ((strtolower((string) $job->admin_status) !== 'approved' || strtolower((string) $job->status) === 'draft') && !$canPreview)) {
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Job not found');
         }
 
@@ -1211,7 +1232,7 @@ class Home extends BaseController
         $now         = time();
         $cooldownSec = 3600; // 1 hour
 
-        if (!$lastViewed || ($now - $lastViewed) >= $cooldownSec) {
+        if (!$canPreview && (!$lastViewed || ($now - $lastViewed) >= $cooldownSec)) {
             $jobModel->set('views', 'views+1', false)->where('id', $jobIdNum)->update();
             $job->views = (int) ($job->views ?? 0) + 1;
             $session->set($sessionKey, $now);
@@ -1372,6 +1393,7 @@ class Home extends BaseController
             'featured_jobs' => $featured_jobs,
             'employer_job_count' => $employer_job_count,
             'isSaved' => $isSaved,
+            'isAdminPreview' => $isAdminPreview,
             'user' => $this->auth->user(),
             'candidate' => $candidate,
             'questions' => $questions,
