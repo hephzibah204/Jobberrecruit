@@ -1599,6 +1599,9 @@ class JobSeekerController extends BaseController
 
             if ($completionPct >= 80) {
                 $ref80 = 'profile_reward_80_user_' . $userId;
+                $alreadyRewarded = model(\App\Models\WalletTransactionModel::class)
+                    ->where('reference', $ref80)
+                    ->countAllResults() > 0;
                 $walletService->credit(
                     $userId,
                     500.00,
@@ -1607,9 +1610,61 @@ class JobSeekerController extends BaseController
                     null,
                     '₦500 Profile Completion Incentive (80%+ Completion)'
                 );
+                if (!$alreadyRewarded) {
+                    $this->notifyProfileCompletionReward($userId, $completionPct);
+                }
             }
         } catch (\Throwable $e) {
             log_message('error', 'Profile reward error for user ' . $userId . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Round 65: tell the candidate about the ₦500 profile reward, in the
+     * app and by email. Runs only when the credit has just landed (the
+     * caller checks the reward reference did not exist beforehand), so
+     * each candidate is notified exactly once. Best-effort throughout:
+     * a notification failure never affects the credit.
+     */
+    private function notifyProfileCompletionReward(int $userId, int $completionPct): void
+    {
+        try {
+            $candidate = model(\App\Models\JobSeekerModel::class)->where('user_id', $userId)->first();
+            $name      = trim((string) ($candidate->full_name ?? '')) ?: 'Candidate';
+            $firstName = trim(explode(' ', $name)[0]) ?: $name;
+
+            try {
+                (new \App\Services\EmailNotificationService())->createInAppNotification(
+                    $userId,
+                    \App\Models\CandidateNotificationModel::TYPE_PROFILE_REWARD,
+                    'You earned ₦500!',
+                    'Your profile reached ' . $completionPct . '% completion, so ₦500 has been added to your JobberRecruit wallet.'
+                );
+            } catch (\Throwable $e) {
+                log_message('error', 'Profile reward in-app notification failed for user ' . $userId . ': ' . $e->getMessage());
+            }
+
+            try {
+                $email = \Config\Database::connect()->table('auth_identities')
+                    ->select('secret')
+                    ->where('user_id', $userId)
+                    ->where('type', 'email_password')
+                    ->get()
+                    ->getRow()
+                    ?->secret;
+                if (!empty($email)) {
+                    (new \App\Services\EmailTemplateService())->send('profile_completion_reward', (string) $email, [
+                        'candidate_name'        => $name,
+                        'full_name'             => $name,
+                        'first_name'            => $firstName,
+                        'completion_percentage' => $completionPct,
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                log_message('error', 'Profile reward email failed for user ' . $userId . ': ' . $e->getMessage());
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Profile reward notification error for user ' . $userId . ': ' . $e->getMessage());
         }
     }
 

@@ -35,6 +35,7 @@ class CandidateNotificationModel extends Model
     // Define notification types for candidates
     const TYPE_APPLICATION_VIEWED         = 'application_viewed';
     const TYPE_APPLICATION_STATUS_CHANGED = 'application_status_changed';
+    const TYPE_PROFILE_REWARD             = 'profile_reward';
 
     /**
      * Get unread count for candidate
@@ -113,6 +114,7 @@ class CandidateNotificationModel extends Model
         $types = [
             self::TYPE_APPLICATION_VIEWED         => ['label' => 'Application Viewed',        'icon' => 'ti-eye',     'color' => 'info'],
             self::TYPE_APPLICATION_STATUS_CHANGED => ['label' => 'Application Status Updated', 'icon' => 'ti-refresh', 'color' => 'primary'],
+            self::TYPE_PROFILE_REWARD             => ['label' => 'Profile Reward',            'icon' => 'ti-gift',    'color' => 'success'],
         ];
 
         return $types[$type] ?? ['label' => 'System', 'icon' => 'ti-bell', 'color' => 'secondary'];

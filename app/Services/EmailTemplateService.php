@@ -1353,6 +1353,32 @@ class EmailTemplateService
                 ],
             ],
 
+            'profile_completion_reward' => [
+                'name'     => 'Profile Completion Reward (to Candidate)',
+                'category' => 'Account',
+                'subject'  => 'You have earned ₦500 for completing your profile — {site_name}',
+                'greeting_type' => 'first_name',
+                'body_html' => self::wrapHtml(
+                    'Profile Reward',
+                    '🎉 You Earned ₦500',
+                    '<p style="font-size: 16px; margin-top: 0;">{greeting}</p>
+                    <p>Congratulations! Your {site_name} profile has reached <strong>{completion_percentage}% completion</strong>, so we have added <strong>₦500</strong> to your wallet as a profile completion reward.</p>
+                    <p>The money is already in your wallet. You can use it towards premium plans, courses and other paid features on {site_name}.</p>
+                    <p style="color: #64748B; font-size: 13px; margin-top: 25px;">If the button does not work, copy and paste this link into your browser:<br><a href="{site_url}/candidate/transactions" style="color: #0D609E; word-break: break-all;">{site_url}/candidate/transactions</a></p>',
+                    'View My Wallet',
+                    '{site_url}/candidate/transactions'
+                ),
+                'body_text' => "{greeting}\n\nCongratulations! Your {site_name} profile has reached {completion_percentage}% completion, so we have added ₦500 to your wallet as a profile completion reward.\n\nThe money is already in your wallet. You can use it towards premium plans, courses and other paid features on {site_name}.\n\nView your wallet: {site_url}/candidate/transactions",
+                'available_variables' => [
+                    '{first_name}'            => 'Candidate\'s first name',
+                    '{full_name}'             => 'Candidate\'s full name',
+                    '{candidate_name}'        => 'Candidate\'s full name',
+                    '{completion_percentage}' => 'Profile completion percentage reached (80 or more)',
+                    '{site_name}'             => 'Website name (JobberRecruit)',
+                    '{site_url}'              => 'Website URL',
+                ],
+            ],
+
             // ==========================================
             // 4. LEARNING & WEBINARS
             // ==========================================
