@@ -3630,8 +3630,8 @@ class AdminController extends BaseController
             }
         }
 
-        $msg = ($actionType === 'save_approve' || (isset($postData['admin_status']) && $postData['admin_status'] === 'approved')) 
-            ? 'Job saved and approved successfully!' 
+        $msg = ($actionType === 'save_approve' || (!$wasAlreadyApproved && isset($postData['admin_status']) && $postData['admin_status'] === 'approved'))
+            ? 'Job saved and approved successfully!'
             : 'Job updated successfully';
 
         return $this->response->setJSON([

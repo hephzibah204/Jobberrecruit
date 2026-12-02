@@ -1815,8 +1815,20 @@ class Home extends BaseController
         switch ($method) {
             case 'whatsapp':
                 $link = trim((string)($job->whatsapp_link ?? ''));
-                if ($link !== '') {
-                    $redirectUrl = preg_match('#^https?://#i', $link) ? $link : 'https://' . $link;
+                $waDigits = '';
+                if (preg_match('#wa\.me/(\d+)#', $link, $m)) {
+                    $waDigits = $m[1];
+                } elseif (preg_match('#phone=(\d+)#', $link, $m)) {
+                    $waDigits = $m[1];
+                } else {
+                    $waDigits = preg_replace('/\D+/', '', $link);
+                    if (str_starts_with($waDigits, '0')) {
+                        $waDigits = '234' . substr($waDigits, 1);
+                    }
+                }
+                if ($waDigits !== '') {
+                    $waText = rawurlencode("Hello, I am applying for the {$job->title} position advertised on JobberRecruit.");
+                    $redirectUrl = "https://wa.me/{$waDigits}?text={$waText}";
                 }
                 break;
             case 'email':

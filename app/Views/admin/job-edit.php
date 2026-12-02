@@ -253,6 +253,7 @@
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Public Listing Status *</label>
                             <select name="status" class="form-select" required>
+                                <option value="pending_approval" <?= $job->status === 'pending_approval' ? 'selected' : '' ?>>Pending Approval</option>
                                 <option value="open" <?= $job->status === 'open' ? 'selected' : '' ?>>Open / Active</option>
                                 <option value="closed" <?= $job->status === 'closed' ? 'selected' : '' ?>>Closed / Inactive</option>
                                 <option value="draft" <?= $job->status === 'draft' ? 'selected' : '' ?>>Draft</option>

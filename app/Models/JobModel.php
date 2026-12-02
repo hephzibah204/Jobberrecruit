@@ -74,6 +74,24 @@ class JobModel extends Model
 
     protected function generateSlug(array $data)
     {
+        // On update, a slug that is explicitly provided — or already
+        // stored — is authoritative. Regenerating from the title on every
+        // save silently rewrote customised URLs (e.g. an admin SEO rename)
+        // and, because no slug-history row was written, the old address
+        // died with a 404. Slugs are generated from the title on INSERT
+        // only, or on update when the job has no slug at all.
+        if (!empty($data['id'])) {
+            if (!empty($data['data']['slug'])) {
+                return $data;
+            }
+            $existingId = is_array($data['id']) ? ($data['id'][0] ?? 0) : $data['id'];
+            $existingJob = $this->find($existingId);
+            if ($existingJob && !empty($existingJob->slug)) {
+                $data['data']['slug'] = $existingJob->slug;
+                return $data;
+            }
+        }
+
         if (!isset($data['data']['title'])) {
             return $data;
         }

@@ -219,7 +219,24 @@ $defaultIcon = 'i-send';
 
 switch ($job->application_method ?? 'form') {
     case 'whatsapp':
-        $url = esc($job->whatsapp_link, 'url');
+        // Build a proper wa.me link from whatever the employer stored
+        // (full URL, bare wa.me address, or a plain phone number like
+        // 0810...). Using the stored value raw made relative links that
+        // landed on this site's 404 page.
+        $rawWa = trim((string) ($job->whatsapp_link ?? ''));
+        $waDigits = '';
+        if (preg_match('#wa\.me/(\d+)#', $rawWa, $m)) {
+            $waDigits = $m[1];
+        } elseif (preg_match('#phone=(\d+)#', $rawWa, $m)) {
+            $waDigits = $m[1];
+        } else {
+            $waDigits = preg_replace('/\D+/', '', $rawWa);
+            if (str_starts_with($waDigits, '0')) {
+                $waDigits = '234' . substr($waDigits, 1);
+            }
+        }
+        $waText = rawurlencode("Hello, I am applying for the {$job->title} position advertised on JobberRecruit.");
+        $url = $waDigits !== '' ? "https://wa.me/{$waDigits}?text={$waText}" : $trackUrl;
         $label = 'Apply via WhatsApp';
         $icon  = 'i-chat';
         $btnBg = '#25D366';
