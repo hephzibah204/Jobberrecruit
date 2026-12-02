@@ -49,18 +49,23 @@ class BundleService
         }, $this->db);
     }
 
-    public function createPending(int $userId, int $bundleId, float $walletUsed = 0): array
+    public function createPending(int $userId, int $bundleId, float $walletUsed = 0, float $discount = 0, ?string $promoCode = null): array
     {
         $bundle = (new PlanBundleModel($this->db))->find($bundleId);
         if (!$bundle || !$bundle->is_active || (int) $bundle->job_credits <= 0) throw new \InvalidArgumentException('Bundle is unavailable.');
         $price = (float) $bundle->price;
-        if (!is_finite($price) || $price <= 0 || !is_finite($walletUsed) || $walletUsed < 0 || $walletUsed >= $price) {
+        if (!is_finite($price) || $price <= 0 || !is_finite($walletUsed) || $walletUsed < 0 || $walletUsed >= $price
+            || !is_finite($discount) || $discount < 0 || ($walletUsed + $discount) >= $price) {
             throw new \InvalidArgumentException('Invalid bundle payment amounts.');
         }
         $reference = 'bundle_' . bin2hex(random_bytes(16));
-        $amount = round($price - $walletUsed, 2);
+        $amount = round($price - $walletUsed - $discount, 2);
         $meta = ['type' => 'bundle', 'user_id' => $userId, 'bundle_id' => $bundleId,
             'wallet_used' => round($walletUsed, 2), 'bundle_price' => $price];
+        if ($discount > 0 && $promoCode) {
+            $meta['promo_code'] = $promoCode;
+            $meta['promo_discount'] = round($discount, 2);
+        }
         if (!(new \App\Models\PaymentModel($this->db))->insert([
             'user_id' => $userId, 'reference' => $reference, 'amount' => $amount,
             'currency' => 'NGN', 'status' => 'pending', 'metadata' => json_encode($meta),
@@ -133,6 +138,9 @@ class BundleService
                 'metadata' => json_encode($stored), 'gateway_response' => json_encode($data)];
             $saved = isset($order['id']) ? $payments->update($order['id'], $record) : $payments->insert($record);
             if (!$saved) throw new \RuntimeException('Bundle payment could not be recorded.');
+            if (!empty($stored['promo_code'])) {
+                \App\Services\PromoCodeService::recordUse($data['reference'], (string) $stored['promo_code'], $userId, (float) ($stored['promo_discount'] ?? 0));
+            }
             return ['already_processed' => false, 'payment_id' => $order['id'] ?? $payments->getInsertID(),
                 'amount' => $price, 'credits' => (int) $bundle->job_credits];
         }, $this->db);

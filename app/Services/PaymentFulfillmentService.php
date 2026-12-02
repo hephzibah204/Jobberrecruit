@@ -152,14 +152,17 @@ class PaymentFulfillmentService
             }
             return array_merge(['type' => $type, 'review_id' => $reviewId, 'amount' => (float) $order['amount']], $entitlement);
         }, $this->db);
+        if (($details['type'] ?? '') === 'candidate_plan' && !empty($details['promo_code'])) {
+            PromoCodeService::recordUse((string) $order['reference'], (string) $details['promo_code'], (int) $order['user_id'], (float) ($details['promo_discount'] ?? 0));
+        }
         if ($newCourseId) $this->notifyCourseEnrollment((int) $order['user_id'], $newCourseId);
         return $result;
     }
 
-    public function buyWithWallet(int $userId, string $type, int $itemId, ?string $key = null): array
+    public function buyWithWallet(int $userId, string $type, int $itemId, ?string $key = null, ?array $promo = null): array
     {
         $notify = false;
-        $result = PurchaseTransaction::run($userId, function () use ($userId, $type, $itemId, $key, &$notify) {
+        $result = PurchaseTransaction::run($userId, function () use ($userId, $type, $itemId, $key, $promo, &$notify) {
             if (!in_array($type, ['candidate_plan', 'course'], true)) throw new \InvalidArgumentException('Invalid purchase type.');
             $reference = $key ? 'purchase_' . hash('sha256', $userId . ':' . $key) : 'purchase_' . bin2hex(random_bytes(16));
             if ($prior = $this->payments->where('reference', $reference)->first()) {
@@ -179,6 +182,13 @@ class PaymentFulfillmentService
             }
             $amount = (float) ($type === 'course' ? $item->price : $item->base_price);
             if (!is_finite($amount) || $amount < 0) throw new \InvalidArgumentException('Invalid purchase price.');
+            // Round 69: a validated promo discount (candidate plans only)
+            // reduces the amount debited from the wallet.
+            $promoDiscount = 0.0;
+            if ($promo && $type === 'candidate_plan' && !empty($promo['code'])) {
+                $promoDiscount = max(0.0, min((float) ($promo['discount'] ?? 0), $amount));
+                $amount = round($amount - $promoDiscount, 2);
+            }
             // Record the payment FIRST. The payments table is MyISAM on
             // production (no transaction rollback), so the old order - debit,
             // enroll, then insert the payment - left a live enrollment behind
@@ -187,6 +197,10 @@ class PaymentFulfillmentService
             // step now fails, the payment row is marked 'failed' explicitly
             // instead of standing as 'paid' for an uncompleted purchase.
             $meta = ['type' => $type, 'item_id' => $itemId, 'fulfillment' => []];
+            if ($promoDiscount > 0) {
+                $meta['promo_code'] = (string) $promo['code'];
+                $meta['promo_discount'] = $promoDiscount;
+            }
             if (! $this->payments->insert(['user_id' => $userId, 'plan_id' => $type === 'candidate_plan' ? $itemId : null,
                 'reference' => $reference, 'amount' => $amount, 'amount_paid' => $amount, 'currency' => 'NGN',
                 'status' => 'paid', 'payment_method' => 'wallet', 'paid_at' => date('Y-m-d H:i:s'), 'metadata' => json_encode($meta)])) {
@@ -201,6 +215,9 @@ class PaymentFulfillmentService
             }
             $meta['fulfillment'] = $entitlement;
             $this->payments->where('reference', $reference)->set(['metadata' => json_encode($meta)])->update();
+            if ($promoDiscount > 0) {
+                PromoCodeService::recordUse($reference, (string) $promo['code'], $userId, $promoDiscount);
+            }
             $notify = $type === 'course';
             return array_merge(['reference' => $reference], $entitlement);
         }, $this->db);

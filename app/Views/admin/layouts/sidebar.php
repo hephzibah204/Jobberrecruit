@@ -70,6 +70,7 @@ function openIf(array $paths)
                     ['Blog',                'admin/blogs',                  'ti-news',              'prefix'],
                     ['Testimonials',        'admin/testimonials',           'ti-message-star',      'exact'],
                     ['FAQs',                'admin/faqs',                   'ti-help-circle',       'exact'],
+                    ['Promo Codes',         'admin/promo-codes',            'ti-discount',          'exact'],
                     ['Pages',               'admin/pages',                  'ti-file-text',         'exact'],
                     ['Page Sections',       'admin/page-sections',          'ti-layout-sections',   'prefix'],
                     ['Newsletters',         'admin/newsletters',            'ti-mail',              'prefix'],

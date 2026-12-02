@@ -324,6 +324,16 @@
 
 <?= $this->section('content') ?>
 <div class="content">
+    <?php if (session()->getFlashdata('success')): ?>
+        <div class="notice notice--success" style="background:#eefbf3; border:1.5px solid #86efac; color:#166534; border-radius:12px; padding:14px 18px; margin-bottom:20px; font-size:0.9rem;">
+            <span><?= esc(session()->getFlashdata('success')) ?></span>
+        </div>
+    <?php endif; ?>
+    <?php if (session()->getFlashdata('error')): ?>
+        <div class="notice notice--danger" style="background:#fdf2f2; border:1.5px solid #fde8e8; color:#b91c1c; border-radius:12px; padding:14px 18px; margin-bottom:20px; font-size:0.9rem;">
+            <span><?= esc(session()->getFlashdata('error')) ?></span>
+        </div>
+    <?php endif; ?>
     
     <div class="prem-hero">
         <span class="ph-badge">
@@ -500,6 +510,10 @@
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="checkout_key" value="<?= bin2hex(random_bytes(16)) ?>">
                                 <input type="hidden" name="plan_id" value="<?= $plan->id ?>">
+                                    <div class="promo-block" style="margin-bottom:8px;">
+                                        <input type="text" name="promo_code" class="promo-input" placeholder="Promo code (optional)" autocomplete="off" data-plan-price="<?= $price ?>" style="width:100%; padding:9px 12px; border:1.5px solid #e2e8f0; border-radius:8px; font-size:0.85rem;">
+                                        <small class="promo-msg" style="display:block; margin-top:4px; font-size:0.75rem;"></small>
+                                    </div>
                                     <button type="submit" class="btn btn-primary submit-btn">
                                         Pay with Card
                                     </button>
@@ -569,6 +583,7 @@
                 <input type="hidden" name="checkout_key" value="<?= bin2hex(random_bytes(16)) ?>">
                                 <input type="hidden" name="plan_id" id="wallet-modal-plan-id" value="">
                 <input type="hidden" name="payment_method" value="wallet">
+                <input type="hidden" name="promo_code" id="wallet-modal-promo" value="">
 
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 22px; border-bottom:1px solid #e2e8f0;">
                     <span id="wallet-confirm-title" style="font-family:'Sora',sans-serif; font-weight:800; font-size:1.05rem; color:var(--brand-deep); display:inline-flex; align-items:center; gap:9px;">
@@ -677,4 +692,47 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+<script>
+(function() {
+    function csrfField() {
+        var el = document.querySelector('input[name="csrf_test_name"]');
+        return el ? el.name + '=' + encodeURIComponent(el.value) : '';
+    }
+    document.querySelectorAll('.promo-input').forEach(function(input) {
+        input.addEventListener('change', function() {
+            var code = input.value.trim();
+            var msg = input.closest('.promo-block').querySelector('.promo-msg');
+            var sec = input.closest('.plan-action-sec');
+            var walletBtn = sec ? sec.querySelector('.pay-wallet-btn') : null;
+            if (!code) { msg.textContent = ''; return; }
+            var body = 'code=' + encodeURIComponent(code) + '&' + csrfField();
+            fetch('<?= base_url('candidate/promo/validate') ?>', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest'},
+                body: body
+            }).then(function(r) { return r.json(); }).then(function(res) {
+                if (res.success) {
+                    var price = parseFloat(input.getAttribute('data-plan-price')) || 0;
+                    var payable = Math.round(price * (100 - res.percent)) / 100;
+                    msg.style.color = '#15803d';
+                    msg.textContent = res.percent + '% off applied - you pay ₦' + payable.toLocaleString('en-NG', {minimumFractionDigits: 2});
+                    if (walletBtn) walletBtn.setAttribute('data-price', payable);
+                } else {
+                    msg.style.color = '#b91c1c';
+                    msg.textContent = res.message || 'Invalid promo code.';
+                }
+            }).catch(function() { msg.textContent = ''; });
+        });
+    });
+    document.querySelectorAll('.pay-wallet-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var sec = btn.closest('.plan-action-sec');
+            var input = sec ? sec.querySelector('.promo-input') : null;
+            var hidden = document.getElementById('wallet-modal-promo');
+            if (hidden) hidden.value = input ? input.value.trim() : '';
+        });
+    });
+})();
+</script>
 <?= $this->endSection() ?>
+

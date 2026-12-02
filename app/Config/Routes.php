@@ -319,6 +319,7 @@ $routes->group('employer', ['filter' => 'auth'], function ($routes) {
 
     $routes->get('pricing', 'EmployerController::pricing');
     $routes->post('initiate-payment', 'EmployerController::initiate_payment');
+    $routes->post('promo/validate', 'PromoController::validateEmployer');
     $routes->get('verify-payment', 'EmployerController::verify_payment');
     
     $routes->post('checkout-subscription/(:num)', 'EmployerController::checkoutSubscription/$1');
@@ -475,6 +476,7 @@ $routes->group('candidate', ['filter' => 'auth'], function ($routes) {
     // Candidate Subscription
     $routes->get('subscription/pricing', 'CandidateSubscriptionController::pricing');
     $routes->post('subscription/checkout', 'CandidateSubscriptionController::checkout');
+    $routes->post('promo/validate', 'PromoController::validateCandidate');
     $routes->get('subscription/verify', 'CandidateSubscriptionController::verify');
 
     // AI Career Tools
@@ -671,6 +673,11 @@ $routes->group('admin', ['filter' => 'adminAuth'], function ($routes) {
     $routes->get('faqs', 'AdminController::faqs');
     $routes->post('faqs/save', 'AdminController::saveFaq');
     $routes->post('faqs/delete/(:num)', 'AdminController::deleteFaq/$1');
+
+    // Promo Codes (Round 69)
+    $routes->get('promo-codes', 'AdminController::promoCodes');
+    $routes->post('promo-codes/save', 'AdminController::savePromoCode');
+    $routes->post('promo-codes/delete/(:num)', 'AdminController::deletePromoCode/$1');
 
     // Pages
     $routes->get('pages', 'AdminController::pages');

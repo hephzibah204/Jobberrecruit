@@ -5917,4 +5917,112 @@ class AdminController extends BaseController
         return redirect()->to('admin/cv-reviews/view/' . $id)
             ->with('success', 'Feedback marked as delivered. The candidate has been notified.');
     }
+
+    // ---------------------------------------------------------------
+    // Round 69: Promo / discount codes
+    // ---------------------------------------------------------------
+
+    public function promoCodes()
+    {
+        $model = model('PromoCodeModel');
+        $uses = [];
+        try {
+            $rows = db_connect()->table('promo_code_uses')
+                ->select('promo_code_id, COUNT(*) AS total, SUM(discount_amount) AS saved')
+                ->groupBy('promo_code_id')->get()->getResult();
+            foreach ($rows as $r) {
+                $uses[(int) $r->promo_code_id] = $r;
+            }
+        } catch (\Throwable $e) {
+            $uses = [];
+        }
+
+        return view('admin/promo_codes', [
+            'title' => 'Promo Codes',
+            'user'  => $this->auth->user(),
+            'admin' => $this->admin,
+            'codes' => $model->orderBy('id', 'DESC')->findAll(),
+            'uses'  => $uses,
+        ]);
+    }
+
+    public function savePromoCode()
+    {
+        if (! $this->request->isAJAX()) {
+            return $this->response->setStatusCode(ResponseInterface::HTTP_FORBIDDEN);
+        }
+
+        $rules = [
+            'code'             => 'required|alpha_dash|max_length[50]',
+            'discount_percent' => 'required|integer|greater_than[0]|less_than[100]',
+            'applies_to'       => 'permit_empty|in_list[all,employer,candidate]',
+            'max_uses'         => 'permit_empty|integer|greater_than[0]',
+            'description'      => 'permit_empty|max_length[255]',
+            'is_active'        => 'permit_empty|in_list[0,1]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => implode(', ', $this->validator->getErrors()),
+            ]);
+        }
+
+        $data = $this->request->getPost();
+        $code = strtoupper(trim((string) $data['code']));
+        $id = (int) ($data['id'] ?? 0);
+
+        $model = model('PromoCodeModel');
+        $dupe = $model->where('code', $code)->where('id !=', $id)->first();
+        if ($dupe) {
+            return $this->response->setJSON(['success' => false, 'message' => 'A promo code with this code already exists.']);
+        }
+
+        $dateOrNull = static function ($v) {
+            $v = trim((string) ($v ?? ''));
+            if ($v === '') return null;
+            $v = str_replace('T', ' ', $v);
+            if (strlen($v) === 16) $v .= ':00';
+            return $v;
+        };
+
+        $payload = [
+            'code'             => $code,
+            'description'      => trim((string) ($data['description'] ?? '')) ?: null,
+            'discount_percent' => (int) $data['discount_percent'],
+            'applies_to'       => $data['applies_to'] ?? 'all',
+            'max_uses'         => ($data['max_uses'] ?? '') === '' ? null : (int) $data['max_uses'],
+            'starts_at'        => $dateOrNull($data['starts_at'] ?? null),
+            'expires_at'       => $dateOrNull($data['expires_at'] ?? null),
+            'is_active'        => (int) ($data['is_active'] ?? 1),
+        ];
+
+        if ($id > 0) {
+            $model->update($id, $payload);
+            $this->auditLog('promo_code_updated', 'promo_code', $id, ['code' => $code]);
+            return $this->response->setJSON(['success' => true, 'message' => 'Promo code updated successfully']);
+        }
+
+        $model->insert($payload);
+        $this->auditLog('promo_code_created', 'promo_code', (int) $model->getInsertID(), ['code' => $code]);
+        return $this->response->setJSON(['success' => true, 'message' => 'Promo code created successfully']);
+    }
+
+    public function deletePromoCode($id)
+    {
+        if (! $this->request->isAJAX()) {
+            return $this->response->setStatusCode(ResponseInterface::HTTP_FORBIDDEN);
+        }
+
+        $model = model('PromoCodeModel');
+        $promo = $model->find($id);
+        if (! $promo) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Promo code not found']);
+        }
+
+        $model->delete($id);
+        $this->auditLog('promo_code_deleted', 'promo_code', (int) $id, ['code' => $promo->code]);
+
+        return $this->response->setJSON(['success' => true, 'message' => 'Promo code deleted successfully']);
+    }
 }

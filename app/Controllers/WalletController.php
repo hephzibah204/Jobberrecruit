@@ -248,7 +248,17 @@ class WalletController extends BaseController
         }
         if (in_array($type, ['candidate_plan', 'course'], true)) {
             try {
-                $purchase = (new \App\Services\PaymentFulfillmentService())->buyWithWallet((int) $user->id, $type, $itemId, $payload['idempotency_key'] ?? null);
+                $promoArg = null;
+                if ($type === 'candidate_plan' && !empty($payload['promo_code'])) {
+                    $promoCheck = \App\Services\PromoCodeService::findValid((string) $payload['promo_code'], 'candidate', (int) $user->id);
+                    if (!$promoCheck['ok']) {
+                        return $this->response->setStatusCode(422)->setJSON(['success' => false, 'message' => $promoCheck['message']]);
+                    }
+                    $promoPlan = $this->planModel->find($itemId);
+                    $promoArg = ['code' => $promoCheck['promo']->code,
+                        'discount' => $promoPlan ? \App\Services\PromoCodeService::discountFor((float) $promoPlan->base_price, $promoCheck['promo']) : 0.0];
+                }
+                $purchase = (new \App\Services\PaymentFulfillmentService())->buyWithWallet((int) $user->id, $type, $itemId, $payload['idempotency_key'] ?? null, $promoArg);
                 return $this->response->setJSON(['success' => true, 'message' => 'Purchase completed.', 'redirect_url' => $type === 'candidate_plan'
                     ? base_url('candidate/dashboard') : base_url('training/payment-acknowledgement/' . $itemId . '?reference=' . urlencode($purchase['reference']) . '&method=wallet')]);
             } catch (\Throwable $e) {
@@ -263,7 +273,7 @@ class WalletController extends BaseController
                     return $this->failForbidden('An employer account is required.');
                 }
                 $requestKey = $payload['idempotency_key'] ?? null;
-                $fingerprint = hash('sha256', json_encode([$type, $itemId, $durationMonths, $payload['plan'] ?? null]));
+                $fingerprint = hash('sha256', json_encode([$type, $itemId, $durationMonths, $payload['plan'] ?? null, $payload['promo_code'] ?? null]));
                 $reference = $requestKey ? 'wallet_pay_' . hash('sha256', $user->id . ':' . (string) $requestKey) : 'wallet_pay_' . bin2hex(random_bytes(16));
                 if ($requestKey && ($prior = $this->paymentModel->where('reference', $reference)->first())) {
                     $priorMeta = \App\Services\PaymentFulfillmentService::metadata($prior);
@@ -364,6 +374,22 @@ class WalletController extends BaseController
                         'success' => false,
                         'message' => 'Invalid checkout type specified.'
                     ]);
+                }
+
+                // Round 69: promo code — validated here, applied to the
+                // price before the wallet balance check and debit.
+                $appliedPromo = null;
+                if (!empty($payload['promo_code']) && in_array($type, ['subscription', 'employer_plan', 'bundle'], true)) {
+                    $promoCheck = \App\Services\PromoCodeService::findValid((string) $payload['promo_code'], 'employer', (int) $user->id);
+                    if (!$promoCheck['ok']) {
+                        return $this->response->setJSON(['success' => false, 'message' => $promoCheck['message']]);
+                    }
+                    $promoDiscount = \App\Services\PromoCodeService::discountFor($price, $promoCheck['promo']);
+                    if ($promoDiscount > 0) {
+                        $price = round($price - $promoDiscount, 2);
+                        $description .= " (Promo {$promoCheck['promo']->code}: -" . "\u{20A6}" . number_format($promoDiscount, 2) . ")";
+                        $appliedPromo = ['code' => $promoCheck['promo']->code, 'discount' => $promoDiscount];
+                    }
                 }
 
                 if (!is_finite($price) || $price < 0) {
@@ -531,6 +557,10 @@ class WalletController extends BaseController
                     } catch (\Throwable $e) {
                         log_message('error', 'Wallet webinar registration notification error: ' . $e->getMessage());
                     }
+                }
+
+                if ($appliedPromo) {
+                    \App\Services\PromoCodeService::recordUse($reference, $appliedPromo['code'], (int) $user->id, $appliedPromo['discount']);
                 }
 
                 $redirectUrl = null;

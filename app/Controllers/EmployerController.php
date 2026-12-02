@@ -5921,6 +5921,8 @@ class EmployerController extends BaseController
         $amount = 0;
         $description = '';
         $metadata = [];
+        $promoDiscount = 0.0;
+        $promoCode = null;
 
         // =========================
         // SUBSCRIPTION
@@ -5968,6 +5970,24 @@ class EmployerController extends BaseController
                 'proration'   => $proration,
             ];
 
+            // Round 69: promo code (validated server-side; applies to the
+            // net amount due after proration).
+            $promoCodeInput = trim((string) ($payload['promo_code'] ?? ''));
+            if ($promoCodeInput !== '') {
+                $promoCheck = \App\Services\PromoCodeService::findValid($promoCodeInput, 'employer', (int) $user->id);
+                if (!$promoCheck['ok']) {
+                    return $this->response->setJSON(['success' => false, 'message' => $promoCheck['message']]);
+                }
+                $promoDiscount = \App\Services\PromoCodeService::discountFor($amount, $promoCheck['promo']);
+                if ($promoDiscount > 0) {
+                    $amount = round($amount - $promoDiscount, 2);
+                    $metadata['promo_code'] = $promoCheck['promo']->code;
+                    $metadata['promo_discount'] = $promoDiscount;
+                    $metadata['amount_before_promo'] = (float) $proration['net_amount_due'];
+                    $description .= " (Promo {$promoCheck['promo']->code}: -" . "\u{20A6}" . number_format($promoDiscount, 2) . ")";
+                }
+            }
+
             // If zero net amount due because unused balance covers the cost:
             if ($amount <= 0.00) {
                 $reference = 'sub_upgrade_zero_' . uniqid();
@@ -5990,6 +6010,10 @@ class EmployerController extends BaseController
                         'metadata'       => json_encode($metadata),
                         'paid_at'        => date('Y-m-d H:i:s')
                     ]);
+
+                    if (!empty($metadata['promo_code'])) {
+                        \App\Services\PromoCodeService::recordUse($reference, (string) $metadata['promo_code'], (int) $user->id, (float) ($metadata['promo_discount'] ?? 0));
+                    }
 
                     // Deactivate old active subscriptions
                     $subscriptionModel->where('user_id', $user->id)->set(['is_active' => 0])->update();
@@ -6079,6 +6103,16 @@ class EmployerController extends BaseController
                 'bundle_code' => $bundle->code,
                 'credits'     => $bundle->job_credits,
             ];
+
+            $promoCodeInput = trim((string) ($payload['promo_code'] ?? ''));
+            if ($promoCodeInput !== '') {
+                $promoCheck = \App\Services\PromoCodeService::findValid($promoCodeInput, 'employer', (int) $user->id);
+                if (!$promoCheck['ok']) {
+                    return $this->response->setJSON(['success' => false, 'message' => $promoCheck['message']]);
+                }
+                $promoDiscount = \App\Services\PromoCodeService::discountFor($amount, $promoCheck['promo']);
+                $promoCode = $promoDiscount > 0 ? $promoCheck['promo']->code : null;
+            }
         } elseif ($type === 'unlock') {
             $candidateId = $payload['candidate_id'] ?? null;
             if (!$candidateId) {
@@ -6120,7 +6154,7 @@ class EmployerController extends BaseController
         }
 
         if ($type === 'bundle') {
-            $order = (new \App\Services\BundleService())->createPending((int) $user->id, (int) $bundleId);
+            $order = (new \App\Services\BundleService())->createPending((int) $user->id, (int) $bundleId, 0, $promoDiscount, $promoCode);
             $reference = $order['reference'];
             $metadata = $order['metadata'];
             $amount = $order['amount'];
@@ -6734,7 +6768,19 @@ class EmployerController extends BaseController
             ]);
         }
 
-        $order = (new \App\Services\BundleService())->createPending((int) $user->id, (int) $bundle->id);
+        $promoDiscount = 0.0;
+        $promoCode = null;
+        $promoCodeInput = trim((string) $this->request->getPost('promo_code'));
+        if ($promoCodeInput !== '') {
+            $promoCheck = \App\Services\PromoCodeService::findValid($promoCodeInput, 'employer', (int) $user->id);
+            if (!$promoCheck['ok']) {
+                return $this->response->setJSON(['success' => false, 'message' => $promoCheck['message']]);
+            }
+            $promoDiscount = \App\Services\PromoCodeService::discountFor((float) $bundle->price, $promoCheck['promo']);
+            $promoCode = $promoDiscount > 0 ? $promoCheck['promo']->code : null;
+        }
+
+        $order = (new \App\Services\BundleService())->createPending((int) $user->id, (int) $bundle->id, 0, $promoDiscount, $promoCode);
 
         return $this->response->setJSON([
             'success'     => true,
@@ -6774,19 +6820,37 @@ class EmployerController extends BaseController
         $walletBalance = (float) ($wallet->balance ?? 0);
         $bundlePrice   = (float) $bundle->price;
 
+        // Round 69: promo code reduces the price before the wallet/card split.
+        $promoDiscount = 0.0;
+        $promoCode = null;
+        $promoCodeInput = trim((string) $this->request->getPost('promo_code'));
+        if ($promoCodeInput !== '') {
+            $promoCheck = \App\Services\PromoCodeService::findValid($promoCodeInput, 'employer', (int) $user->id);
+            if (!$promoCheck['ok']) {
+                return $this->response->setJSON(['success' => false, 'message' => $promoCheck['message']]);
+            }
+            $promoDiscount = \App\Services\PromoCodeService::discountFor($bundlePrice, $promoCheck['promo']);
+            $promoCode = $promoDiscount > 0 ? $promoCheck['promo']->code : null;
+        }
+        $payablePrice = round($bundlePrice - $promoDiscount, 2);
+
         // FULL WALLET PAYMENT
-        if ($walletBalance >= $bundlePrice) {
+        if ($walletBalance >= $payablePrice) {
 
             $reference = 'wallet_bundle_' . uniqid();
 
             try {
-                \App\Services\PurchaseTransaction::run((int) $user->id, function () use ($user, $bundle, $bundlePrice, $reference) {
-                    (new \App\Services\WalletService())->debit($user->id, $bundlePrice,
+                \App\Services\PurchaseTransaction::run((int) $user->id, function () use ($user, $bundle, $payablePrice, $reference) {
+                    (new \App\Services\WalletService())->debit($user->id, $payablePrice,
                         'bundle_purchase', $reference, $bundle->id, 'Bundle purchase');
                     (new \App\Services\BundleService())->credit($user->id, $bundle->id, $reference, 'wallet');
                 });
             } catch (\Throwable $e) {
                 return $this->response->setStatusCode(409)->setJSON(['success' => false, 'message' => 'Bundle purchase failed. Your wallet payment was not completed.']);
+            }
+
+            if ($promoCode) {
+                \App\Services\PromoCodeService::recordUse($reference, $promoCode, (int) $user->id, $promoDiscount);
             }
 
             (new \App\Services\EmailNotificationService())->notifyEmployerAccount((int) $user->id,
@@ -6800,7 +6864,7 @@ class EmployerController extends BaseController
         }
 
         // PARTIAL WALLET → PAYSTACK
-        $order = (new \App\Services\BundleService())->createPending((int) $user->id, (int) $bundle->id, $walletBalance);
+        $order = (new \App\Services\BundleService())->createPending((int) $user->id, (int) $bundle->id, $walletBalance, $promoDiscount, $promoCode);
 
         return $this->response->setJSON([
             'success'     => true,

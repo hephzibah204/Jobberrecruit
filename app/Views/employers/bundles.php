@@ -34,6 +34,12 @@
     <?php endif; ?>
 </div>
 
+<div style="max-width: 420px; margin-bottom: 18px;">
+    <label class="lbl" for="bundle-promo-code">Promo Code (optional)</label>
+    <input type="text" id="bundle-promo-code" class="input" placeholder="Enter a promo code if you have one" autocomplete="off">
+    <small class="text-muted">Apply a code here, then buy — the discount is taken off before payment.</small>
+</div>
+
 <div class="plans">
     <!-- pay-as-you-go bundles -->
     <section class="card" aria-label="Growth bundles">
@@ -227,7 +233,8 @@ $(function() {
                 'X-CSRF-TOKEN': getCsrfToken()
             },
             data: {
-                <?= csrf_token() ?>: getCsrfToken()
+                <?= csrf_token() ?>: getCsrfToken(),
+                promo_code: ($('#bundle-promo-code').val() || '').trim()
             },
             success: function(res) {
                 if (!res.success) {

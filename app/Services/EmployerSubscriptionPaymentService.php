@@ -100,6 +100,9 @@ final class EmployerSubscriptionPaymentService
                 'gateway_response' => json_encode($data)];
             $saved = isset($order['id']) ? $payments->update($order['id'], $record) : $payments->insert($record);
             if (!$saved) throw new \RuntimeException('Subscription payment could not be recorded.');
+            if (!empty($stored['promo_code'])) {
+                PromoCodeService::recordUse($data['reference'], (string) $stored['promo_code'], $userId, (float) ($stored['promo_discount'] ?? 0));
+            }
             return ['subscription_id' => $id, 'payment_id' => $order['id'] ?? $payments->getInsertID(),
                 'amount' => (float) $order['amount'], 'months' => $months,
                 'proration' => $stored['proration'] ?? null, 'already_processed' => false];

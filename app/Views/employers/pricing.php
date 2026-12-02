@@ -312,6 +312,15 @@
                         <option value="ussd">USSD</option>
                     </select>
                 </div>
+
+                <div style="margin-top: 16px;">
+                    <label class="lbl">Promo Code (optional)</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="promo_code" class="input" placeholder="e.g. WELCOME20" autocomplete="off" style="font-size: 14px; flex: 1;">
+                        <button type="button" class="emp-btn emp-btn-outline" onclick="applyPromoCode()">Apply</button>
+                    </div>
+                    <small id="promo_msg" style="display: block; margin-top: 6px; font-size: 12.5px;"></small>
+                </div>
             </form>
         </div>
         <div class="custom-modal-footer">
@@ -455,6 +464,8 @@
             email: formData.get('email'),
             phone: formData.get('phone'),
             payment_method: formData.get('payment_method'),
+            promo_code: (document.getElementById('promo_code').value || '').trim(),
+            promo_percent: window._promoPercent || 0,
             invoice_number: document.getElementById('invoice_number').value,
             date: new Date().toLocaleDateString('en-GB', {
                 weekday: 'short',
@@ -508,6 +519,24 @@
                 </td>
                 <td style="padding: 14px 12px; text-align: right; border-bottom: 1px solid #cee5f8; font-size: 16px; font-weight: 600; color: #0861A9;">
                     -₦${discount.toLocaleString('en-NG', {minimumFractionDigits: 2})}
+                </td>
+            </tr>
+            `;
+        }
+
+        let promoRowHtml = '';
+        let displayAmount = amount;
+        if (currentPurchase.promo_code && currentPurchase.promo_percent > 0) {
+            const promoDiscount = Math.round(amount * currentPurchase.promo_percent) / 100;
+            displayAmount = Math.round((amount - promoDiscount) * 100) / 100;
+            promoRowHtml = `
+            <tr style="background: #eefbf3;">
+                <td style="padding: 14px 12px; border-bottom: 1px solid #bbf2d0; color: #15803d;">
+                    <strong>Promo Code (${currentPurchase.promo_code})</strong><br>
+                    <small style="color: #15803d;">${currentPurchase.promo_percent}% discount</small>
+                </td>
+                <td style="padding: 14px 12px; text-align: right; border-bottom: 1px solid #bbf2d0; font-size: 16px; font-weight: 600; color: #15803d;">
+                    -₦${promoDiscount.toLocaleString('en-NG', {minimumFractionDigits: 2})}
                 </td>
             </tr>
             `;
@@ -567,6 +596,7 @@
                             </td>
                         </tr>
                         ${prorationRowHtml}
+                        ${promoRowHtml}
                     </tbody>
                 </table>
 
@@ -575,7 +605,7 @@
                     ${hasProration ? `<div style="font-size: 14px; color: #555;">Subtotal: ₦${originalPrice.toLocaleString('en-NG')}</div><div style="font-size: 14px; color: #155724; font-weight: 600;">Proration Credit: -₦${discount.toLocaleString('en-NG', {minimumFractionDigits: 2})}</div>` : ''}
                     <div style="font-size: 15px; color: #555; margin-top: 4px;">Total Amount Due</div>
                     <div style="font-size: 28px; font-weight: 700; color: #0861A9;">
-                        ₦${amount.toLocaleString('en-NG', {minimumFractionDigits: 2})}
+                        ₦${displayAmount.toLocaleString('en-NG', {minimumFractionDigits: 2})}
                     </div>
                 </div>
 
@@ -601,6 +631,34 @@
         return input ? input.value : '<?= csrf_hash() ?>';
     }
 
+    function applyPromoCode() {
+        const code = (document.getElementById('promo_code').value || '').trim();
+        const msg = document.getElementById('promo_msg');
+        window._promoPercent = 0;
+        if (!code) { msg.textContent = ''; return; }
+        fetch('<?= base_url('employer/promo/validate') ?>', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': getCsrfToken()
+            },
+            body: JSON.stringify({code: code})
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.success) {
+                window._promoPercent = res.percent;
+                msg.style.color = '#15803d';
+                msg.textContent = res.percent + '% discount will be applied at payment.';
+            } else {
+                msg.style.color = '#b91c1c';
+                msg.textContent = res.message || 'Invalid promo code.';
+            }
+        })
+        .catch(() => { msg.textContent = ''; });
+    }
+
     function proceedToPayment() {
         closeModal('invoiceModal');
 
@@ -618,7 +676,8 @@
                 type: currentPurchase.type === 'subscription' ? 'subscription' : 'bundle',
                 plan_id: currentPurchase.type === 'subscription' ? <?= (int)($subscriptionPlan->id ?? 0) ?> : currentPurchase.bundle_id,
                 bundle_id: currentPurchase.bundle_id,
-                duration_months: currentPurchase.duration_months
+                duration_months: currentPurchase.duration_months,
+                promo_code: currentPurchase.promo_code || null
             };
 
             fetch('<?= base_url('employer/wallet/pay-with-wallet') ?>', {
@@ -657,7 +716,8 @@
             email: currentPurchase.email,
             phone: currentPurchase.phone,
             invoice_number: currentPurchase.invoice_number,
-            payment_method: currentPurchase.payment_method
+            payment_method: currentPurchase.payment_method,
+            promo_code: currentPurchase.promo_code || null
         };
 
         fetch("<?= base_url('employer/initiate-payment') ?>", {
