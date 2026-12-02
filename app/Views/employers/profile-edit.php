@@ -4,6 +4,16 @@
 
 
 <?= $this->section('content') ?>
+<?php if (session()->getFlashdata('success')): ?>
+    <div style="background:#eefbf3; border:1.5px solid #86efac; color:#166534; border-radius:12px; padding:14px 18px; margin-bottom:20px; font-size:0.9rem;">
+        <span><?= esc(session()->getFlashdata('success')) ?></span>
+    </div>
+<?php endif; ?>
+<?php if (session()->getFlashdata('error')): ?>
+    <div style="background:#fdf2f2; border:1.5px solid #f3c2c2; color:#b91c1c; border-radius:12px; padding:14px 18px; margin-bottom:20px; font-size:0.9rem;">
+        <span><?= esc(session()->getFlashdata('error')) ?></span>
+    </div>
+<?php endif; ?>
 <style>
   .cv-card-header {
     display: flex;

@@ -763,27 +763,49 @@ class EmployerController extends BaseController
             return redirect()->to('employer/dashboard')->with('error', 'Employer profile not found.');
         }
 
-        // 60% Profile completion gate to post jobs (PDF Requirement)
-        $profileFields = [
-            !empty($employer->company_name),
-            !empty($employer->contact_email),
-            !empty($employer->company_size),
-            !empty($employer->description),
-            !empty($employer->website),
-            !empty($employer->logo),
-            !empty($employer->company_phone) || !empty($employer->phone),
-        ];
-        $profileScore = (int) round((array_sum(array_map('intval', $profileFields)) / count($profileFields)) * 100);
-        if ($profileScore < 60) {
-            if ($this->request->isAJAX()) {
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => "Your company profile is only {$profileScore}% complete. Please complete at least 60% of your company profile before posting a job.",
-                    'redirect' => base_url('employer/profile/edit')
-                ]);
+        // 65% profile completion gate (Round 70): a single meter — the
+        // same EmployerProfileCompletion calculation the employer's
+        // profile page shows. Company identity, contact details and the
+        // company description are compulsory; together they total
+        // exactly 65%, so completing the company information and the
+        // description is enough to post. (The old gate used a private
+        // 60% checklist that did not match the displayed meter and
+        // counted fields that do not exist.) The gate runs on
+        // the publish submission only: the form itself stays reachable
+        // and draft saves are exempt.
+        $isDraftSave = $this->request->getMethod() === 'POST'
+            && $this->request->getPost('submission_type') === 'draft';
+        if ($this->request->getMethod() === 'POST' && !$isDraftSave) {
+            $gateIndustryIds = model(\App\Models\EmployerIndustryModel::class)
+                ->where('employer_id', $employer->id)->findColumn('industry_id') ?? [];
+            $gateSections = \App\Services\EmployerProfileCompletion::sections($employer, $gateIndustryIds);
+            $profileScore = \App\Services\EmployerProfileCompletion::percentage($employer, $gateIndustryIds);
+
+            $missing = [];
+            if (empty($gateSections['identity'])) {
+                $missing[] = 'company name, industry and company size';
             }
-            return redirect()->to('employer/profile/edit')
-                ->with('error', "Your company profile is only {$profileScore}% complete. Please complete at least 60% of your company profile before posting a job.");
+            if (empty($gateSections['contact'])) {
+                $missing[] = 'contact name, phone, email, address and state';
+            }
+            if (empty($gateSections['about'])) {
+                $missing[] = 'company description';
+            }
+
+            if ($profileScore < 65 || $missing !== []) {
+                $message = "Your company profile is {$profileScore}% complete. You need at least 65% to post a job.";
+                if ($missing !== []) {
+                    $message .= ' Still missing: ' . implode('; ', $missing) . '.';
+                }
+                if ($this->request->isAJAX()) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => $message,
+                        'redirect' => base_url('employer/profile/edit')
+                    ]);
+                }
+                return redirect()->to('employer/profile/edit')->with('error', $message);
+            }
         }
 
         // CAC document check is now OPTIONAL - employers can post jobs before verification
