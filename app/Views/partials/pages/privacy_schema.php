@@ -37,7 +37,7 @@
 
 </script>
 
-
+<script>
     // ScrollSpy Implementation
     function initScrollSpy() {
         const sections = document.querySelectorAll('section[id], div[id^="section-"]');
@@ -69,3 +69,4 @@
     }
     
     document.addEventListener('DOMContentLoaded', initScrollSpy);
+</script>
