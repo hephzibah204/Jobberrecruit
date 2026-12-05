@@ -90,6 +90,7 @@ html.anim-ready .content>*:nth-child(n+6){animation-delay:.24s}
 .badge-pct{font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--brand-light,#E6F0F8);color:var(--brand,#0861A9);margin-left:6px;display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0}
 .badge-priority{font-size:.64rem;font-weight:700;padding:2px 8px;border-radius:20px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;margin-left:6px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0}
 #resumePreview>div{max-width:100%}
+#resumePreview svg{width:20px;height:20px;flex-shrink:0}
 #resumePreviewText{overflow-wrap:anywhere;min-width:0}
 .cv-card--prominent{border:2px solid #0861A9!important;box-shadow:0 4px 16px rgba(8,97,169,.12)!important}
 .cv-card--prominent .cv-card-header{background:linear-gradient(90deg,#f0f7ff,#ffffff)}
@@ -993,6 +994,35 @@ $(document).ready(function () {
         return val;
     }
 
+    // ── File-size guards ──
+    // The whole profile is one form, so a chosen file rides along on EVERY
+    // section's save. An oversized file makes the request hang past the
+    // server's limits and silently blocks every save (the candidate's
+    // sections then look "not saving"). Reject it the moment it is picked,
+    // and strip it again at submit time as a second line of defence.
+    function fileTooBig(input, maxKB) {
+        if (!input || !input.files || !input.files.length) return null;
+        var f = input.files[0];
+        if (f.size > maxKB * 1024) return f;
+        return null;
+    }
+    function rejectOversized(input, maxKB, label) {
+        var f = fileTooBig(input, maxKB);
+        if (!f) return false;
+        var mb = (f.size / (1024 * 1024)).toFixed(1);
+        toastr.error(label + ' is ' + mb + 'MB. The maximum allowed is ' + (maxKB / 1024) + 'MB, so it was not attached. Please choose a smaller file.');
+        input.value = '';
+        return true;
+    }
+    var resumeInputEl = document.getElementById('resumeInput');
+    if (resumeInputEl) resumeInputEl.addEventListener('change', function () {
+        if (rejectOversized(resumeInputEl, 5120, 'Your CV')) $('#resumePreview').hide();
+    });
+    var profileInputEl = document.getElementById('profileInput');
+    if (profileInputEl) profileInputEl.addEventListener('change', function () {
+        rejectOversized(profileInputEl, 2048, 'Your profile picture');
+    });
+
     // ── AJAX Form Submit ──
     $('#editCandidateForm').on('submit', function (e) {
         e.preventDefault();
@@ -1025,6 +1055,11 @@ $(document).ready(function () {
             portfolioInput.val('https://' + portfolioVal);
         }
 
+        // Second line of defence: never let an oversized attachment ride
+        // along on an unrelated section's save.
+        if (resumeInputEl && rejectOversized(resumeInputEl, 5120, 'Your CV')) $('#resumePreview').hide();
+        if (profileInputEl) rejectOversized(profileInputEl, 2048, 'Your profile picture');
+
         const allSubmitBtns = $('#editCandidateForm button[type="submit"]');
         allSubmitBtns.prop('disabled', true);
         const originalBtnHtml = activeSubmitBtn.html();
@@ -1038,6 +1073,7 @@ $(document).ready(function () {
             data: formData,
             processData: false,
             contentType: false,
+            timeout: 90000,
             success: function (res) {
                 allSubmitBtns.prop('disabled', false);
                 activeSubmitBtn.html(originalBtnHtml);
@@ -1063,7 +1099,9 @@ $(document).ready(function () {
                 activeSubmitBtn.html(originalBtnHtml);
 
                 let msg = 'Something went wrong.';
-                if (xhr.responseJSON && xhr.responseJSON.errors) {
+                if (xhr.statusText === 'timeout') {
+                    msg = 'Saving took too long and was stopped. If you attached a file, make sure it is below the size limit (CV 5MB, photo 2MB), then try again.';
+                } else if (xhr.responseJSON && xhr.responseJSON.errors) {
                     msg = Object.values(xhr.responseJSON.errors).flat().join('<br>');
                     highlightErrors(xhr.responseJSON.errors);
                 } else if (xhr.responseJSON && xhr.responseJSON.message) {

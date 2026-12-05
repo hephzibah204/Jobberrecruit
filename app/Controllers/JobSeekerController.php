@@ -337,6 +337,15 @@ class JobSeekerController extends BaseController
                 'jpg' => ['image/jpeg'], 'jpeg' => ['image/jpeg'], 'png' => ['image/png'], 'webp' => ['image/webp'],
             ], 2048);
             if ($profileFile && $profileFile->isValid() && !$profileCheck['valid']) {
+                // The profile form submits via AJAX: answer in JSON so the
+                // page can show the real reason. An HTML redirect here is
+                // followed silently by the XHR and misread as success.
+                if ($this->request->isAJAX()) {
+                    return $this->response->setStatusCode(422)->setJSON([
+                        'status' => 'error', 'message' => $profileCheck['error'],
+                        'csrf_token' => csrf_token(), 'csrf_hash' => csrf_hash(),
+                    ]);
+                }
                 return redirect()->back()->withInput()->with('error', $profileCheck['error']);
             }
             if ($profileCheck['valid']) {
@@ -368,6 +377,13 @@ class JobSeekerController extends BaseController
                 'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'],
             ], 5120);
             if ($resumeFile && $resumeFile->isValid() && !$resumeCheck['valid']) {
+                // Same AJAX contract as the profile picture branch above.
+                if ($this->request->isAJAX()) {
+                    return $this->response->setStatusCode(422)->setJSON([
+                        'status' => 'error', 'message' => $resumeCheck['error'],
+                        'csrf_token' => csrf_token(), 'csrf_hash' => csrf_hash(),
+                    ]);
+                }
                 return redirect()->back()->withInput()->with('error', $resumeCheck['error']);
             }
             if ($resumeCheck['valid']) {
